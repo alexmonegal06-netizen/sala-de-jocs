@@ -17,6 +17,13 @@ const TEMES = [
   { nom: 'Vent de cua', text: 'El vent t’empeny: corres més de pressa.', corre: 7, hora: 0 },
   { nom: 'Ciutat trencada', text: 'Forats i més forats. No badis.', mes: ['salts', 'salts', 'graons'] },
 ];
+const TEMES_NOUS = [
+  { nom: 'Llit elàstic', text: 'Molles i gravetat de lluna: a veure fins on puges.', grav: .46, mes: ['tendal', 'tendal'], hora: 2 },
+  { nom: 'Hora punta', text: 'Coloms i antenes, i tu corrent més que mai.', corre: 6.8, mes: ['coloms', 'antenes'], hora: 1 },
+  { nom: 'Peus de plom', text: 'Avui peses més: els salts són curts i secs.', grav: .72, mes: ['graons'], hora: 3 },
+];
+// Les variants noves entren un dia concret i en un altre tram de curses lliures: així els reptes i les marques d'abans encara quadren.
+const CANVI = 20811, LLIURES_NOVES = 900100, ambNous = dia => dia >= LLIURES_NOVES || dia >= CANVI && dia < 100000;
 // Cada dia toca un món diferent; quan torna un món, porta una altra variant.
 const ORDRE = ['selva', 'terrats', 'mar', 'espai', 'esqui'], monDe = dia => ORDRE[dia % ORDRE.length];
 const DUR = [0, 1, 2, 1, 0, 2, 1], NIVELLS = ['Suau', 'Mogut', 'Salvatge'], durDe = dia => DUR[dia % 7];   // dos dies de cada set són complicats de veritat
@@ -26,7 +33,8 @@ function repteDelDia(c) {
   const k = c.dia % 3; if (k === 1) { const n = (c.mon === 'esqui' ? 4 : 2) + c.dur; return { tipus: 'cops', n, text: `Arriba amb ${n} ensopegad${n > 1 ? 'es' : 'a'} com a màxim` }; } if (k === 2) return { tipus: 'gat', n: 1, text: 'Guanya el Gat' };
   const [tipus, t] = ESDEV[c.mon], hi = tipus === 'tomb' ? 6 : (tipus === 'anella' ? c.anelles : c.impulsos).length, n = Math.max(1, Math.min(8, Math.floor(hi * .5))); return { tipus, n, text: n === 1 ? t.replace('N', '1').replace('tombarelles netes', 'tombarella neta').replace('anelles', 'anella').replace('turbos', 'turbo') : t.replace('N', n) };
 }
-const temaDe = dia => { const m = monDe(dia), l = m === 'terrats' ? TEMES : M[m].temes; return l[Math.floor(dia / ORDRE.length) % l.length]; };
+const temesDe = (m, nous = true) => { const [a, b] = m === 'terrats' ? [TEMES, TEMES_NOUS] : [M[m].temes, M[m].nous]; return nous ? [...a, ...b] : a; };
+const temaDe = dia => { const l = temesDe(monDe(dia), ambNous(dia)); return l[Math.floor(dia / ORDRE.length) % l.length]; };
 // terrats [x, ample, dalt] · passeres [x, ample, dalt] (només s'hi cau de dalt) · punxes [x, ample, base] · impulsos [x, y] · molles [x, y] · coloms [x, dalt, baix, període, fase]
 function circuit(dia) {
   const r = atzar(Math.imul(dia, 7919) + VERSIO), ent = (a, b) => a + Math.floor(r() * (b - a + 1));
@@ -150,4 +158,4 @@ function robot(c, k) {
   return { g, tics: s.fi ? s.t : TOPALL };
 }
 const diaAvui = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-if (typeof module !== 'undefined') module.exports = { VERSIO, repteDelDia, NIVELLS, durDe, monDe, ORDRE, TEMES, temaDe, circuit, neix, pas, repro, cronometra, xifra, desxifra, creaRepte, llegeixRepte, robots, ROBOTS, TOPALL, diaAvui };
+if (typeof module !== 'undefined') module.exports = { VERSIO, LLIURES_NOVES, temesDe, repteDelDia, NIVELLS, durDe, monDe, ORDRE, TEMES, temaDe, circuit, neix, pas, repro, cronometra, xifra, desxifra, creaRepte, llegeixRepte, robots, ROBOTS, TOPALL, diaAvui };

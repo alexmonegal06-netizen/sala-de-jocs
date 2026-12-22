@@ -18,6 +18,11 @@ const MONS = (() => {
       { nom: 'Bosc nevat', text: 'Pedres i troncs amagats a la neu.', mes: ['pedres', 'pedres'] },
       { nom: 'Glacera', text: 'Plena d’esquerdes: agafa embranzida abans de saltar.', mes: ['esquerda', 'esquerda'] },
       { nom: 'Dia de trampolins', text: 'Tombarella neta, turbo. Mal aterrada, neu a la cara.', mes: ['trampoli', 'trampoli'] }],
+    nous: [
+      { nom: 'Neu de lluna', text: 'Peses poc: hi ha temps per a dues o tres tombarelles.', grav: .36, mes: ['trampoli'], hora: 2 },
+      { nom: 'Muntanya russa', text: 'Amunt i avall sense parar. Ajup-te a les baixades.', mes: ['ones', 'ones', 'ones'] },
+      { nom: 'Tempesta de neu', text: 'El vent t’empeny i costa veure què ve.', vent: .035, temps: 'neu', hora: 3 },
+      { nom: 'Baixada de nit', text: 'Pedres i salts grossos sota els estels.', mes: ['pedres', 'trampoli', 'esquerda'], hora: 2 }],
     com: ['Mantén premut per baixar ajupit i deixa anar per saltar. A l’aire, mantén premut per fer una tombarella.', 'Mantén espai per baixar ajupit i deixa’l anar per saltar. A l’aire, mantén espai per fer una tombarella.'],
     genera(c, ent, r, tria) {
       c.trams = []; c.pedres = []; c.forats = []; let x = 0, y = 0;
@@ -36,13 +41,13 @@ const MONS = (() => {
       const cx = s.x + 13; let ev = null; const forat = x => { for (const f of c.forats) { if (f[0] > x) return null; if (x < f[0] + f[1]) return f; } return null; };
       if (s.terra) {
         const p = terreny(c, cx, s.ti).p; s.ti = terra.k;
-        s.v += p * .3 + (prem ? .05 : 0) - s.v * s.v * (prem ? .0013 : .0022); if (s.v < 5.5) s.v += .14; s.v = Math.max(1, Math.min(15, s.v));
+        s.v += p * .3 + (prem ? .05 : 0) - s.v * s.v * (prem ? .0013 : .0022); if (s.v < 5.5) s.v += .14; if (c.tema.vent) s.v += c.tema.vent; s.v = Math.max(1, Math.min(15, s.v));
         if (prem) s.carr = Math.min(22, s.carr + 1);
         s.x += s.v; const vt = p * s.v;
         if (!prem && s.carr) { s.vy = vt - 6 - s.carr * .26; s.y += s.vy; s.terra = false; s.gir = s.carr = 0; ev = 'salt'; }
         else { const t = terreny(c, s.x + 13, s.ti), nou = s.y + vt + .5; s.ti = t.k; if (nou + H < t.y - 2 || forat(s.x + 13)) { s.y = nou; s.vy = vt + .5; s.terra = false; s.gir = 0; } else s.y = t.y - H; }
       } else {
-        s.vy = Math.min(16, s.vy + .5); s.x += s.v; s.y += s.vy; if (prem) s.gir++;
+        s.vy = Math.min(16, s.vy + (c.tema.grav || .5)); s.x += s.v; s.y += s.vy; if (prem) s.gir++;
         const t = terreny(c, s.x + 13, s.ti), f = forat(s.x + 13), y = t.y, fons = s.y + H - y; s.ti = t.k;
         if (f ? fons > 170 : fons > 70 && s.forat) { s.x = f ? f[0] + f[1] + 12 : s.x; s.y = terreny(c, s.x + 13, s.ti).y - H; s.v = s.vy = 0; s.terra = true; s.gir = s.carr = 0; s.quiet = 36; s.inv = 100; s.forat = 0; return 'cau'; }
         s.forat = f && fons > 0 ? 1 : 0;
@@ -65,20 +70,25 @@ const MONS = (() => {
       { nom: 'Camp de mines', text: 'Algunes pugen i baixen. No en toquis cap.', mines: 330 },
       { nom: 'Cova estreta', text: 'Si fregues les parets, et frenes.', estret: 22 },
       { nom: 'Ruta de les anelles', text: 'Cada anella és un cop de turbo.', anelles: 380 }],
+    nous: [
+      { nom: 'Banc de meduses', text: 'Totes pugen i baixen. Troba-hi el ritme.', mob: 1, mines: 420 },
+      { nom: 'Corrent marí', text: 'El corrent t’arrossega: vas molt més de pressa.', corre: 7.4 },
+      { nom: 'Aigua espessa', text: 'Tot respon més a poc a poc. Pensa-hi abans.', gruix: .62, hora: 1 },
+      { nom: 'Tresor enfonsat', text: 'Moltes anelles i moltes mines, totes juntes.', anelles: 430, mines: 360, hora: 2 }],
     com: ['Mantén premut per pujar i deixa anar per baixar. Passa per les anelles.', 'Mantén espai per pujar i deixa’l anar per baixar. Passa per les anelles.'],
     genera(c, ent) {
       c.sostre = []; c.fons = []; c.mines = []; c.anelles = []; const N = 98, t = c.tema; let m = 0, d = 0; const mig = [];
       for (let k = 0; k < N; k++) { const h = 190 - Math.min(1, k / 70) * 48 - (k > 5 ? (t.estret || 0) + c.dur * 12 - 8 : 0); if (k > 4) { d = Math.max(-75, Math.min(75, d + ent(-50, 50))); if (m + d > 330 || m + d < -330) d = -d; m += d; } mig.push(m); c.sostre.push(m - h); c.fons.push(m + h); }
-      c.fi = 12600; for (let x = 1100; x < c.fi - 300; x += ent((t.mines || 480) - c.dur * 40, (t.mines || 480) + 170 - c.dur * 60)) { const y = lin(mig, x), h = lin(c.fons, x) - y, q = ent(0, 2); if (q === 2) c.mines.push([x, y - h * .6, y + h * .6, ent(130, 200), ent(0, 199)]); else { const z = y + (q ? 1 : -1) * h * .5; c.mines.push([x, z, z, 100, 0]); } }
+      c.fi = 12600; for (let x = 1100; x < c.fi - 300; x += ent((t.mines || 480) - c.dur * 40, (t.mines || 480) + 170 - c.dur * 60)) { const y = lin(mig, x), h = lin(c.fons, x) - y, q = ent(0, 2); if (q === 2 || t.mob) c.mines.push([x, y - h * .6, y + h * .6, ent(130, 200), ent(0, 199)]); else { const z = y + (q ? 1 : -1) * h * .5; c.mines.push([x, z, z, 100, 0]); } }
       for (let x = 850; x < c.fi - 400; x += ent(t.anelles || 640, (t.anelles || 640) + 200)) if (!c.mines.some(q => q[0] > x - 110 && q[0] < x + 110)) c.anelles.push([x, lin(mig, x) + ent(-70, 70)]);
       c.yFi = lin(c.fons, c.fi);
     },
     neix(s) { s.y = -20; s.terra = false; s.ani = -1; },
     pas(c, s, prem) {
-      let ev = null; s.vy = Math.max(-6.5, Math.min(6.5, s.vy + (prem ? -.34 : .28))); accelera(s, 6, .012); s.x += s.v; s.y += s.vy;
+      const max = c.tema.corre || 6; let ev = null; s.vy = Math.max(-6.5, Math.min(6.5, s.vy + (prem ? -.34 : .28) * (c.tema.gruix || 1))); accelera(s, max, .012); s.x += s.v; s.y += s.vy;
       const a = lin(c.sostre, s.x + 13), b = lin(c.fons, s.x + 13) - H; s.frega = false;
       if (s.y < a) { s.y = a; s.vy = 1; s.v = Math.max(2.4, s.v - .5); s.frega = true; } if (s.y > b) { s.y = b; s.vy = -1; s.v = Math.max(2.4, s.v - .5); s.frega = true; }
-      for (let k = s.ani + 1; k < c.anelles.length && c.anelles[k][0] < s.x + W; k++) { const [x, y] = c.anelles[k]; if (s.x < x + 10) { if (s.y < y + 36 && s.y + H > y - 36) { s.v = Math.min(11, Math.max(6, s.v) + 2.8); s.ani = k; ev = 'anella'; } } else s.ani = k; }
+      for (let k = s.ani + 1; k < c.anelles.length && c.anelles[k][0] < s.x + W; k++) { const [x, y] = c.anelles[k]; if (s.x < x + 10) { if (s.y < y + 36 && s.y + H > y - 36) { s.v = Math.min(11, Math.max(max, s.v) + 2.8); s.ani = k; ev = 'anella'; } } else s.ani = k; }
       if (!s.inv) for (const [x, d, e, p, f] of c.mines) { if (x - 18 > s.x + W) break; if (x + 18 > s.x && toca(s, x - 15, ona(d, e, p, f, s.t) - 15, 30, 30)) return cop(s); }
       if (s.x >= c.fi) { s.fi = true; ev = 'fi'; } return ev;
     },
@@ -92,13 +102,18 @@ const MONS = (() => {
       { nom: 'Estació trencada', text: 'Falten trossos de terra i de sostre.', forats: .8 },
       { nom: 'Pluja de meteorits', text: 'Creuen el passadís. Mira’ls abans de girar.', mets: .55 },
       { nom: 'Turbo gravetat', text: 'Gires de cop i corres més.', grav: 1.15, corre: 7.8 }],
+    nous: [
+      { nom: 'Gravetat fluixa', text: 'Triguaràs a arribar a l’altra banda. Gira amb temps.', grav: .5, corre: 6.4 },
+      { nom: 'Autopista espacial', text: 'Turbos a banda i banda. A veure si els enganxes tots.', turbos: .35, hora: 1 },
+      { nom: 'Ziga-zaga', text: 'Terra, sostre, terra, sostre. Sense descans.', ziga: 1, hora: 3 },
+      { nom: 'Zona de runa', text: 'Forats i meteorits alhora.', forats: .6, mets: .35, hora: 2 }],
     com: ['Toca per girar la gravetat: corres pel terra o pel sostre.', 'Prem espai per girar la gravetat: corres pel terra o pel sostre.'],
     genera(c, ent, r) {
       const t = c.tema; c.perills = []; c.mets = []; c.impulsos = []; let x = 760, costat = 1; c.fi = 13300;
       while (x < c.fi - 500) {
         const f = x / c.fi, w = 30 * ent(2, 4 + (f > .5 ? 2 : 0)); c.perills.push([x, w, costat, r() < (t.forats || .35) ? 1 : 0]); x += w;
-        const aire = ent(265 - c.dur * 20, 410 - c.dur * 30 - 80 * f | 0), q = r(); if (q < (t.mets || .08) + c.dur * .1) c.mets.push([x + aire / 2 - 14, -ALT + 50, -50, ent(110, 170), ent(0, 160)]); else if (q > .68) c.impulsos.push([x + 40, r() < .5 ? 1 : -1]);
-        x += aire; if (r() < .85) costat = -costat;
+        const aire = ent(265 - c.dur * 20, 410 - c.dur * 30 - 80 * f | 0), q = r(); if (q < (t.mets || .08) + c.dur * .1) c.mets.push([x + aire / 2 - 14, -ALT + 50, -50, ent(110, 170), ent(0, 160)]); else if (q > (t.turbos || .68)) c.impulsos.push([x + 40, r() < .5 ? 1 : -1]);
+        x += aire; if (r() < .85 || t.ziga) costat = -costat;
       }
       c.yFi = 0;
     },
@@ -127,10 +142,15 @@ const MONS = (() => {
       { nom: 'Gronxador', text: 'Deixa’t anar quan pugis i volaràs més lluny.' },
       { nom: 'Niu de vespes', text: 'Vespes entre liana i liana. Passa-hi per sobre o per sota.', vespes: .6 },
       { nom: 'Arbres llunyans', text: 'Les lianes són més separades. Agafa velocitat.', lluny: 60 }],
+    nous: [
+      { nom: 'Lianes juntes', text: 'N’hi ha moltes: salta de l’una a l’altra sense parar.', lluny: -45 },
+      { nom: 'Pluja de fruita', text: 'Anelles pertot arreu: cada una és un cop de turbo.', fruita: .25, hora: 1 },
+      { nom: 'Selva de nit', text: 'Vespes a les fosques. Ull viu.', vespes: .4, hora: 2 },
+      { nom: 'Aire lleuger', text: 'Peses menys i voles més lluny.', grav: .38, lluny: 45, hora: 3 }],
     com: ['Mantén premut per agafar-te a la liana i deixa anar per volar fins a la següent.', 'Mantén espai per agafar-te a la liana i deixa’l anar per volar fins a la següent.'],
     genera(c, ent, r) {
       const t = c.tema; c.ganxos = []; c.vespes = []; c.anelles = []; c.vora = 340; let x = 440, y = -200;
-      while (x < 14000) { c.ganxos.push([x, y]); const salt = ent(220, 300) + c.dur * 18 + (t.lluny || 0); if (c.ganxos.length > 3) { const q = r(); if (q < (t.vespes || .06) + c.dur * .13) c.vespes.push([x + salt / 2, y + 90, y + 290, ent(120, 190), ent(0, 180)]); else if (q > .72) c.anelles.push([x + salt / 2, y + ent(110, 190)]); } x += salt; y = Math.max(-270, Math.min(-130, y + ent(-60, 60))); }
+      while (x < 14000) { c.ganxos.push([x, y]); const salt = ent(220, 300) + c.dur * 18 + (t.lluny || 0); if (c.ganxos.length > 3) { const q = r(); if (q < (t.vespes || .06) + c.dur * .13) c.vespes.push([x + salt / 2, y + 90, y + 290, ent(120, 190), ent(0, 180)]); else if (q > (t.fruita || .72)) c.anelles.push([x + salt / 2, y + ent(110, 190)]); } x += salt; y = Math.max(-270, Math.min(-130, y + ent(-60, 60))); }
       c.moll = x - 60; c.fi = x + 260; c.yFi = 60;
     },
     neix(s) { s.y = -H; s.liana = -1; s.llarg = 0; s.ani = -1; s.g0 = 0; },
@@ -143,7 +163,7 @@ const MONS = (() => {
         if (q >= 0) { s.liana = q; s.llarg = Math.max(80, Math.sqrt(m)); ev = 'liana'; }
       }
       if (!prem && s.liana >= 0) { s.liana = -1; s.vy -= 1.6; ev = 'salt'; }
-      s.vy = Math.min(14, s.vy + .48); if (s.liana >= 0) { if (s.v > 0) s.v += .09; if (s.llarg > 150) s.llarg -= 2.5; } else if (s.v < 4) s.v += .1;
+      s.vy = Math.min(14, s.vy + (c.tema.grav || .48)); if (s.liana >= 0) { if (s.v > 0) s.v += .09; if (s.llarg > 150) s.llarg -= 2.5; } else if (s.v < 4) s.v += .1;
       s.v = Math.min(12, s.v); s.x += s.v; s.y += s.vy;
       if (s.liana >= 0) {
         const [hx, hy] = G[s.liana], a = s.x + 13 - hx, b = s.y + 6 - hy, d = Math.sqrt(a * a + b * b);

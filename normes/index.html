@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Tu poses les normes</title>
+<meta name="claude:search" content="Joc de curses en català per a dues persones al mateix mòbil o teclat, o contra un robot. Es corre amb un sol botó i qui perd la ronda tria una norma nova que es queda per sempre: el terra crema, botons canviats, pluja de pianos, guanya l'últim i fins a 18. Guanya qui arriba a quatre rondes. Colors vius, vermell contra blau, amb normes en cartells.">
+<meta name="description" content="Una cursa per a dos. Qui perd posa una norma nova, i ja no se'n va.">
+<meta property="og:title" content="Tu poses les normes"><meta property="og:description" content="Una cursa per a dos. Qui perd posa una norma nova, i ja no se'n va."><meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a2350">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icones/icona-192.png"><link rel="apple-touch-icon" href="../icones/icona-180.png">
+<script src="../comu.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--tinta:#2a2350;--verm:#f2545b;--blau:#2f74e0;--paper:#fff8e8;--groc:#ffce3a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font:17px/1.35 Rubik,system-ui,sans-serif;color:var(--tinta);background:var(--tinta);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,.enllac{font:inherit;font-weight:600;color:var(--tinta);background:#fff;border:3px solid var(--tinta);border-radius:8px;min-height:48px;padding:6px 16px;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center}
+:focus-visible{outline:4px solid var(--groc);outline-offset:2px}
+.gran{background:var(--verm);color:#fff;font:400 21px 'Alfa Slab One',serif;min-height:64px}.gran.b{background:var(--blau)}
+h1,h2,.num{font-family:'Alfa Slab One',serif;font-weight:400;margin:0;line-height:1.02}
+p{margin:0}
+#menu{position:fixed;inset:0;overflow:auto;touch-action:pan-y;display:none;padding:22px 18px;background:linear-gradient(105deg,var(--verm) 0 50%,var(--blau) 50.1%)}
+.menu #menu{display:grid;place-items:center}
+#full{background:var(--paper);border:4px solid var(--tinta);border-radius:6px;padding:26px 22px;width:min(520px,100%);display:grid;gap:14px}
+#full h1{font-size:clamp(38px,11vw,58px)}
+@media (max-height:480px) and (min-width:600px){#menu{padding:8px max(12px,env(safe-area-inset-left))}#full{width:min(700px,100%);padding:12px 18px;gap:8px}#full h1{font-size:32px}#full p{font-size:14px;line-height:1.3}}
+.fila{display:flex;gap:8px;flex-wrap:wrap}.fila>*{flex:1 1 auto}
+.xip{min-height:44px}.xip[aria-pressed=true]{background:var(--tinta);color:#fff}
+.cap{position:fixed;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:14px max(14px,env(safe-area-inset-left));text-align:center;overflow:auto;touch-action:pan-y}
+.cap.on{display:flex}.cap>*{flex:none}
+.cartell{background:var(--paper);border:3px solid var(--tinta);border-radius:6px;padding:12px 16px;width:min(460px,100%);display:grid;gap:8px}
+.cartell h2{font-size:clamp(23px,6vw,32px)}
+.normes{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.normes li{border:2px solid var(--tinta);border-radius:5px;padding:3px 9px;font-weight:600;font-size:15px;background:#fff}
+.normes li.nova{flex:1 1 100%;background:var(--groc);padding:9px 12px;font-size:16px}.normes li.nova b{display:block;font:400 21px/1.15 'Alfa Slab One',serif}
+.tria{display:grid;gap:8px;width:min(460px,100%)}.tria button{display:grid;grid-template-columns:34px 1fr;gap:0 10px;text-align:left;justify-items:start;padding:9px 12px;background:var(--paper)}.tria button .num{grid-row:1/3;font-size:28px;align-self:center;color:var(--verm)}.tria button b{font:400 18px/1.15 'Alfa Slab One',serif}.tria button span:last-child{font-weight:400;font-size:15px;line-height:1.25}.tria .triada{background:var(--groc)}
+.apunt{font-weight:800;font-size:19px;color:#fff;background:var(--tinta);border-radius:99px;padding:9px 20px}
+@media (min-width:760px) and (min-height:0){.cap.ample .tria{width:min(980px,100%);grid-template-columns:repeat(3,1fr)}.cap.ample .cartell{width:min(720px,100%)}}
+#surt{position:fixed;z-index:3;display:none;min-width:48px;padding:0;font-size:20px;opacity:.9}
+.corre #surt{display:grid}
+</style>
+</head>
+<body class="menu">
+<canvas id="c" aria-label="La cursa"></canvas>
+<div class="cap" id="cap0"></div><div class="cap" id="cap1"></div>
+<button id="surt" aria-label="Deixa la partida">✕</button>
+<main id="menu"><div id="full"></div></main>
+<script src="nucli.js"></script>
+<script>
+{
+const $ = q => document.querySelector(q), cv = $('#c'), g = cv.getContext('2d'), CLAU = 'normes-v1', TINTA = '#2a2350', COL = ['#f2545b', '#2f74e0'], CEL = ['#ffd6c9', '#c9e0ff'], PER_GUANYAR = 4;
+let d = { so: true, nivell: 1, guanyades: 0 }; try { d = Object.assign(d, JSON.parse(localStorage.getItem(CLAU))); } catch (e) {}
+const guarda = () => { try { localStorage.setItem(CLAU, JSON.stringify(d)); } catch (e) {} };
+let ac; const so = (a, b, t, tipus = 'square', v = .05, quan = 0) => { if (!d.so) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), z = ac.createGain(), q = ac.currentTime + quan; o.type = tipus; o.frequency.setValueAtTime(a, q); o.frequency.exponentialRampToValueAtTime(b, q + t); z.gain.setValueAtTime(v, q); z.gain.exponentialRampToValueAtTime(.001, q + t); o.connect(z).connect(ac.destination); o.start(q); o.stop(q + t); } catch (e) {} };
+const SO = { salt: [330, 620, .1], cop: [240, 60, .25, 'sawtooth'], cau: [500, 60, .45, 'sawtooth'], crema: [700, 1500, .14, 'sawtooth'], patina: [900, 250, .3, 'triangle', .1], canvi: [300, 1200, .3, 'triangle', .1], multa: [900, 880, .35, 'square', .07], piano: [90, 35, .5, 'sawtooth', .14], xafa: [160, 420, .2, 'triangle', .13], fi: [520, 1040, .4, 'triangle', .1] };
+const DIU = { cop: 'Ai!', cau: 'Aaah!', crema: 'Crema!', patina: 'Patina!', multa: 'Multa!', xafa: 'Xaf!' };
+
+let mode = 1, estat = 'menu', punts = [0, 0], normes = [], R = null, bot = null, n = 0, compta = 0, espera = 0, apunt = [false, false], opcions = [], perd = 0, vistes = [], textos = [], parts = [], vibra = 0, nova = '', e1 = 1;
+const nom = k => mode === 1 ? k ? 'el robot' : 'tu' : k ? 'el blau' : 'el vermell';
+const Nom = k => { const t = nom(k); return t[0].toUpperCase() + t.slice(1); };
+// ---------- On mira cadascú ----------
+function reparteix() {
+  const w = innerWidth, h = innerHeight, t = Aparell.tactil; vistes = mode === 1 ? [[0, 0, w, h, 0]] : t && h > w ? [[0, h / 2, w, h / 2, 0], [0, 0, w, h / 2, 1]] : t ? [[0, 0, w / 2, h, 0], [w / 2, 0, w / 2, h, 0]] : [[0, 0, w, h / 2, 0], [0, h / 2, w, h / 2, 0]];
+  vistes.forEach(([x, y, a, b, r], k) => { const c = $('#cap' + k); c.style.cssText = `left:${x}px;top:${y}px;width:${a}px;height:${b}px;transform:${r ? 'rotate(180deg)' : 'none'}`; c.classList.toggle('ample', a > 760 && b < 560); });
+  const s = $('#surt'); if (mode === 2 && t && h > w) { s.style.cssText = `right:8px;top:${h / 2 - 24}px`; } else if (mode === 2 && t) s.style.cssText = `left:${w / 2 - 24}px;bottom:calc(8px + env(safe-area-inset-bottom))`; else s.style.cssText = 'right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))';
+  const q = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * q); cv.height = Math.round(h * q); e1 = q;
+}
+const caps = f => { for (const k of [0, 1]) { const c = $('#cap' + k), h = vistes[k] ? f(k) : ''; c.innerHTML = h; c.className = c.className.replace(' on', '') + (h ? ' on' : ''); c.scrollTop = 0; } };
+const llista = () => normes.length ? `<ul class="normes">${nova ? `<li class="nova"><b>${NORMES[nova][0]}</b>${NORMES[nova][1]}</li>` : ''}${normes.filter(q => q !== nova).map(q => `<li>${NORMES[q][0]}</li>`).join('')}</ul>` : '<p>De moment no hi ha cap norma: corre, salta i arriba abans que l’altre.</p>';
+const tecla = k => mode === 1 ? 'espai' : k ? 'L' : 'A';
+// ---------- Partida ----------
+function comenca(m) { mode = m; punts = [0, 0]; normes = []; nova = ''; n = 0; prepara(); }
+function prepara() {
+  estat = 'apunt'; document.body.className = 'corre'; apunt = [false, mode === 1]; const l = Math.floor(Math.random() * 1e9); R = ronda(pista(l, n), normes, l + 1); textos = []; parts = []; bot = mode === 1 ? robot(1, [.5, .3, .1][d.nivell]) : null; reparteix(); pintaApunt();
+}
+function pintaApunt() { caps(k => `<div class="cartell"><h2>${n ? `Ronda ${n + 1}` : 'Primera ronda'}</h2>${llista()}</div><div class="apunt">${apunt[k] ? 'A punt! Falta l’altre' : Aparell.tactil ? 'Toca quan estiguis a punt' : `Prem ${tecla(k)} quan estiguis a punt`}</div>`); }
+function aPunt(k) { if (apunt[k]) return; apunt[k] = true; so(500, 700, .1, 'triangle', .1); if (apunt[0] && apunt[1]) { estat = 'compta'; compta = 150; caps(() => ''); } else pintaApunt(); }
+function acabaRonda() { const w = R.guanya; punts[w]++; perd = 1 - w; estat = 'fi'; espera = 95; }
+function despres() {
+  n++; if (punts[1 - perd] >= PER_GUANYAR) return final(); estat = 'tria'; opcions = ofereix(normes); if (mode === 1 && perd === 1) espera = 130;
+  const targetes = `<div class="tria">${opcions.map((q, i) => `<button data-n="${q}"><span class="num">${i + 1}</span><b>${NORMES[q][0]}</b><span>${NORMES[q][1]}</span></button>`).join('')}</div>`;
+  caps(k => k === perd ? `<div class="cartell"><h2>Has perdut. Ara manes tu!</h2><p>Tria una norma. Es quedarà fins al final.</p></div>${targetes}` : mode === 1 ? `<div class="cartell"><h2>Has guanyat la ronda!</h2><p>El robot s’està pensant una norma…</p></div>${targetes.replaceAll('<button', '<button disabled')}` : `<div class="cartell"><h2>Has guanyat la ronda!</h2><p>Però ara ${nom(perd)} posa una norma nova…</p></div>`);
+}
+function tria(q) { if (estat !== 'tria' || normes.includes(q)) return; normes.push(q); nova = q; so(180, 90, .16, 'square', .12); so(240, 120, .16, 'square', .1, .09); prepara(); }
+function final() {
+  estat = 'final'; const w = 1 - perd; if (mode === 1 && !w) { d.guanyades++; guarda(); } [523, 659, 784, 1047].forEach((f, i) => so(f, f, .2, 'triangle', .1, i * .12));
+  caps(k => `<div class="cartell"><h2>${mode === 1 ? (w ? 'Ha guanyat el robot' : 'Has guanyat!') : k === w ? 'Has guanyat!' : 'Has perdut'}</h2><p class="num" style="font-size:34px">${k ? punts[1] + ' a ' + punts[0] : punts[0] + ' a ' + punts[1]}</p>${normes.length ? `<p>Les normes que heu fet entre tots dos:</p><ul class="normes">${normes.map(q => `<li>${NORMES[q][0]}</li>`).join('')}</ul>` : '<p>Ni una sola norma. Pallissa!</p>'}</div>${k === 0 ? '<div class="fila"><button class="gran" data-a="revenja">Revenja</button><button data-a="menu">Menú</button></div>' : ''}`);
+}
+function menu() {
+  estat = 'menu'; R = null; mode = 1; reparteix(); caps(() => ''); document.body.className = 'menu'; const t = Aparell.tactil;
+  $('#full').innerHTML = `<h1>Tu poses les normes</h1><p>Una cursa amb un sol botó: ${t ? 'toca' : 'prem'} per saltar, i torna-hi a l’aire per saltar més. Qui perd posa una norma nova, i ja no se’n va. Guanya qui s’endú ${PER_GUANYAR} rondes.</p>
+  <button class="gran" data-a="dos">Dos jugadors</button><p>${t ? 'Un sol mòbil: poseu-lo a la taula, cadascú a la seva punta. Ajagut, un a cada costat.' : 'Un sol teclat: el vermell salta amb la A i el blau, amb la L.'}</p>
+  <button class="gran b" data-a="un">Contra el robot</button><div class="fila">${['Fàcil', 'Normal', 'Difícil'].map((q, i) => `<button class="xip" data-a="nivell" data-v="${i}" aria-pressed="${d.nivell === i}">${q}</button>`).join('')}</div>${d.guanyades ? `<p>Has guanyat ${d.guanyades} ${d.guanyades === 1 ? 'partida' : 'partides'} al robot.</p>` : ''}
+  <div class="fila"><button data-a="so">So: ${d.so ? 'sí' : 'no'}</button><a class="enllac" href="../index.html">Tots els jocs</a></div>`;
+}
+const ACC = { dos: () => comenca(2), un: () => comenca(1), menu, revenja: () => comenca(mode), nivell(b) { d.nivell = +b.dataset.v; guarda(); menu(); }, so() { d.so = !d.so; guarda(); menu(); } };
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a) ACC[b.dataset.a](b); else if (b.dataset.n) tria(b.dataset.n); });
+$('#surt').onclick = menu;
+// ---------- Entrada ----------
+const dits = new Map(), tecles = new Set(), prem = [false, false];
+const qui = (x, y) => mode === 1 ? 0 : Math.max(0, vistes.findIndex(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h));
+const TECLES = k => mode === 1 ? k ? [] : ['Space', 'ArrowUp', 'KeyW', 'KeyA'] : k ? ['KeyL', 'ArrowUp'] : ['KeyA', 'KeyW'];
+const calcula = () => { for (const k of [0, 1]) prem[k] = [...dits.values()].includes(k) || TECLES(k).some(q => tecles.has(q)); };
+document.addEventListener('pointerdown', e => { if (estat === 'menu' || e.target.closest('button,a')) return; const k = qui(e.clientX, e.clientY); if (estat === 'apunt') return aPunt(k); if (estat === 'corre' || estat === 'compta') { e.preventDefault(); dits.set(e.pointerId, k); calcula(); } });
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, e => { dits.delete(e.pointerId); calcula(); });
+document.addEventListener('contextmenu', e => { if (Aparell.tactil) e.preventDefault(); });
+addEventListener('blur', () => { dits.clear(); tecles.clear(); calcula(); });
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || estat === 'menu') return; if (e.code === 'Escape') return menu(); if (e.target.closest?.('button') && (e.code === 'Space' || e.code === 'Enter')) return; if (e.repeat) { if (e.code === 'Space' || e.code === 'ArrowUp') e.preventDefault(); return; }
+  if (estat === 'tria' && !(mode === 1 && perd)) { const i = ['1', '2', '3'].indexOf(e.key); if (i >= 0 && opcions[i]) return tria(opcions[i]); }
+  if (e.code === 'Space' || e.code === 'ArrowUp') e.preventDefault(); tecles.add(e.code); calcula(); if (estat === 'apunt') for (const k of [0, 1]) if (prem[k]) aPunt(k);
+});
+addEventListener('keyup', e => { tecles.delete(e.code); calcula(); });
+addEventListener('resize', () => { reparteix(); });
+Aparell.enCanviar(() => { if (estat === 'menu') menu(); else { reparteix(); if (estat === 'apunt') pintaApunt(); } });
+// ---------- Un tic ----------
+function tic() {
+  if (vibra) vibra--; for (const p of parts) { p[0] += p[2]; p[1] += p[3]; p[3] += .35; p[4]--; } parts = parts.filter(p => p[4] > 0); for (const t of textos) { t.y -= .9; t.t--; } textos = textos.filter(t => t.t > 0);
+  if (estat === 'compta') { if (compta % 50 === 0 && compta) so(440, 440, .1, 'square', .07); if (--compta <= 0) { estat = 'corre'; so(880, 880, .25, 'square', .07); } return; }
+  if (estat === 'fi' && --espera <= 0) return despres(); if (estat === 'tria' && mode === 1 && perd === 1) { if (--espera === 50) { const q = opcions[Math.floor(Math.random() * 3)]; espera = 49; $(`#cap0 [data-n=${q}]`)?.classList.add('triada'); opcions = [q]; so(300, 200, .1, 'square', .08); } if (espera <= 0) tria(opcions[0]); return; }
+  if (estat !== 'corre') return; pas(R, prem[0], mode === 1 ? bot(R, prem[0]) : prem[1]);
+  for (const [k, j] of R.ev) { if (SO[k]) so(...SO[k]); const p = R.j[j]; if (DIU[k]) textos.push({ x: p.x + 13, y: p.y - 50 * gran(R), t: 48, s: DIU[k], c: COL[j] }); if (['cop', 'piano', 'xafa', 'cau'].includes(k)) { vibra = 9; if (k !== 'piano') try { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(35); } catch (e) {} } if (k === 'salt' || k === 'cop' || k === 'crema') for (let i = 0; i < 7; i++) parts.push([p.x + 13, p.y - 4, (Math.random() - .5) * 5, -Math.random() * 3, 22, k === 'crema' ? '#ff8a1f' : '#fff']); if (k === 'fi') for (let i = 0; i < 60; i++) parts.push([R.j[j].x + 20, -90, (Math.random() - .3) * 9, -Math.random() * 7, 80, [COL[0], COL[1], '#ffce3a', '#fff'][i % 4]]); }
+  if (R.guanya >= 0) acabaRonda();
+}
+// ---------- Dibuix ----------
+const rec = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, bola = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+const cau = v => { v = Math.imul(v | 0, 2654435761); return ((v ^ v >>> 15) >>> 0) / 4294967296; };
+function corredor(p, t) {
+  const E = gran(R); g.save(); g.translate(p.x, p.y); g.scale(E, E); if (p.quiet) { g.translate(13, -15); g.rotate(Math.sin(p.quiet * .7) * .25 + (p.quiet > 12 ? .9 : 0)); g.translate(-13, 15); } if (p.inv && !p.quiet && t % 8 < 4) g.globalAlpha = .45;
+  const c = p.terra && p.v > .5 ? Math.sin(t * .55 + p.k) * 9 : 5; g.strokeStyle = TINTA; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(8, -9); g.lineTo(8 - c, -1); g.moveTo(18, -9); g.lineTo(18 + c, -1); g.stroke();
+  g.fillStyle = COL[p.k]; g.strokeStyle = TINTA; g.lineWidth = 3; g.beginPath(); g.roundRect(0, -35, 26, 28, 8); g.fill(); g.stroke(); rec(1, -30, 24, 5, '#fff'); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(2, -30); g.lineTo(-11 - p.v, -33 + Math.sin(t * .5) * 3); g.lineTo(-9 - p.v, -25 + Math.sin(t * .5) * 3); g.lineTo(2, -25); g.fill(); rec(13, -22, 4, 7, TINTA); rec(20, -22, 4, 7, TINTA);
+  if (R.n.has('paracaigudes') && !p.terra && p.vy > 1 && p.vy < 1.7) { g.fillStyle = COL[p.k]; g.beginPath(); g.arc(13, -62, 27, Math.PI, 0); g.fill(); g.stroke(); g.lineWidth = 2; g.beginPath(); g.moveTo(-14, -62); g.lineTo(9, -35); g.moveTo(40, -62); g.lineTo(17, -35); g.stroke(); }
+  g.restore(); g.globalAlpha = 1;
+}
+function vista(k) {
+  const [X, Y, w, h, rot] = vistes[k], p = R.j[k], N_ = R.n, z = Math.min(h / 400, w / 450), vw = w / z, vh = h / z, t = R.t; g.save(); g.beginPath(); g.rect(X, Y, w, h); g.clip(); g.translate(X, Y); if (rot) { g.translate(w, h); g.rotate(Math.PI); } g.scale(z, z);
+  g.save(); if (N_.has('capgirat')) { g.translate(0, vh); g.scale(1, -1); } if (vibra) g.translate((Math.random() - .5) * vibra, (Math.random() - .5) * vibra);
+  const lluna = N_.has('lluna'); rec(-20, -20, vw + 40, vh + 40, lluna ? ['#4b2f63', '#27386e'][k] : N_.has('gel') ? '#dff3fa' : CEL[k]); const terraY = vh - Math.max(120, vh * .3), ox = (p.camX = p.camX === undefined || Math.abs(p.camX - p.x) > 1500 ? p.x : p.camX + (p.x + p.v * 10 - p.camX) * .14) - vw * .3;
+  if (lluna) { bola(vw * .8, vh * .2, 34, '#fff3c9'); for (let i = 0; i < 40; i++) rec(cau(i) * vw, cau(i + 99) * terraY, 3, 3, '#ffffff99'); }
+  // ciutat llunyana
+  const lluny = ox * .12, c0 = Math.floor(lluny / 90) - 1; g.fillStyle = lluna ? '#ffffff14' : k ? '#a9ccf7' : '#ffc0b0'; for (let i = c0; i < c0 + vw / 90 + 3; i++) { const a = 60 + cau(i * 3 + 1) * 120; g.fillRect(i * 90 - lluny, terraY - 100 - a, 74, a + 10); if (cau(i * 3 + 2) > .5) { g.beginPath(); g.moveTo(i * 90 - lluny, terraY - 100 - a); g.lineTo(i * 90 - lluny + 37, terraY - 130 - a); g.lineTo(i * 90 - lluny + 74, terraY - 100 - a); g.fill(); } }
+  // grada amb públic
+  const par = ox * .35, b0 = Math.floor(par / 34) - 1; rec(-20, terraY - 104, vw + 40, 110, lluna ? '#ffffff18' : '#ffffff66'); for (let i = b0; i < b0 + vw / 34 + 3; i++) for (let f = 0; f < 2; f++) { const salta = Math.sin(t * .12 + i * 1.7 + f) > .6 ? -5 : 0, y = terraY - 78 + f * 38 + salta, x = i * 34 - par + f * 17; bola(x, y, 10, [COL[0], COL[1], '#ffce3a', '#fff'][Math.floor(cau(i * 2 + f) * 4)] + (lluna ? '77' : 'cc')); rec(x - 4, y - 3, 3, 4, TINTA); rec(x + 2, y - 3, 3, 4, TINTA); }
+  g.translate(-ox, terraY); const a = ox - 60, b = ox + vw + 60, dins = (x, w2) => x < b && x + w2 > a; const sol = N_.has('crema') ? '#d8431f' : N_.has('gel') ? '#7cc4de' : '#53479b';
+  const regles = [...N_]; if (regles.length) for (let i = Math.max(0, Math.floor((a - 260) / 640)); i * 640 < b; i++) { const x = 330 + i * 640, s = NORMES[regles[i % regles.length]][0]; g.font = "400 19px 'Alfa Slab One',serif"; const w2 = g.measureText(s).width + 30; rec(x + 18, -128, 6, 128, TINTA); rec(x + w2 - 24, -128, 6, 128, TINTA); g.fillStyle = '#fff8e8'; g.strokeStyle = TINTA; g.lineWidth = 3; g.beginPath(); g.roundRect(x, -172, w2, 46, 5); g.fill(); g.stroke(); g.fillStyle = TINTA; g.textAlign = 'center'; g.fillText(s, x + w2 / 2, -142); }
+  let x0 = -900; const tros = (m, f) => { m = Math.max(m, a); f = Math.min(f, b); if (f <= m) return; rec(m, 0, f - m, 700, sol); rec(m, 0, f - m, 7, N_.has('crema') ? '#ffb22e' : '#fff'); for (let x = Math.ceil(m / 70) * 70; x < f - 34; x += 70) rec(x, 34, 34, 6, '#ffffff2e'); if (N_.has('crema')) for (let x = Math.ceil(m / 26) * 26; x < f - 10; x += 26) { const f2 = 10 + Math.sin(t * .2 + x) * 6; g.fillStyle = '#ff8a1f'; g.beginPath(); g.moveTo(x, 1); g.quadraticCurveTo(x + 3, -f2 * .6, x + 7, -f2); g.quadraticCurveTo(x + 10, -f2 * .4, x + 13, 1); g.fill(); } };
+  for (const [x, w2] of R.c.forats) { tros(x0, x); if (dins(x, w2)) { rec(x, 0, w2, 700, '#1d1840'); g.fillStyle = CEL[k]; g.globalAlpha = lluna ? .1 : .55; g.fillRect(x, 0, w2, 26); g.globalAlpha = 1; } x0 = x + w2; } tros(x0, R.c.fi + 3000);
+  for (const [x, w2, h2] of R.c.caixes) if (dins(x, w2)) { rec(x, -h2, w2, h2, '#ffce3a'); g.save(); g.beginPath(); g.rect(x, -h2, w2, h2); g.clip(); g.fillStyle = TINTA; for (let q = x - h2; q < x + w2; q += 40) { g.beginPath(); g.moveTo(q, 0); g.lineTo(q + h2, -h2); g.lineTo(q + h2 + 14, -h2); g.lineTo(q + 14, 0); g.fill(); } g.restore(); rec(x, -h2, w2, 9, '#fff'); g.strokeStyle = TINTA; g.lineWidth = 3; g.strokeRect(x, -h2, w2, h2); }
+  g.fillStyle = N_.has('crema') ? TINTA : '#7a2be0'; for (const [x, w2] of R.c.punxes) if (dins(x, w2)) { g.beginPath(); for (let q = 0; q < w2; q += 15) { g.moveTo(x + q, 1); g.lineTo(x + q + 7.5, -27); g.lineTo(x + q + 15, 1); } g.fill(); }
+  if (N_.has('sostre')) { const y = -205; rec(a, y - 600, b - a, 600, '#7a2be0'); g.beginPath(); for (let x = Math.floor(a / 22) * 22; x < b; x += 22) { g.moveTo(x, y - 1); g.lineTo(x + 11, y + 20); g.lineTo(x + 22, y - 1); } g.fill(); }
+  for (const q of R.pells) if (dins(q.x, 20)) { g.fillStyle = '#ffe14d'; g.strokeStyle = TINTA; g.lineWidth = 2; for (const s of [-1, 0, 1]) { g.beginPath(); g.ellipse(q.x + s * 8, q.y - 4 - (s ? 0 : 5), s ? 9 : 4, s ? 4 : 8, s * .4, 0, 7); g.fill(); g.stroke(); } }
+  const f = R.c.fi; if (dins(f, 80)) { rec(f, -170, 7, 170, TINTA); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) rec(f + 7 + i * 13, -170 + j * 13, 13, 13, (i + j) % 2 ? '#fff' : TINTA); }
+  for (const q of R.pianos) if (dins(q.x - 60, 120)) { const u = Math.max(0, Math.min(1, 1 - (q.t - 8) / 62)); g.fillStyle = `rgba(20,10,40,${.12 + u * .35})`; g.beginPath(); g.ellipse(q.x, 2, 14 + u * 28, 7, 0, 0, 7); g.fill(); const y = q.t > 8 ? -vh * 1.1 * (q.t - 8) / 62 : 0; g.save(); g.translate(q.x, y); if (q.t <= 8) g.rotate(.09); rec(-36, -58, 72, 50, '#1c1730'); rec(-40, -34, 80, 12, '#fff'); for (let i = -34; i < 36; i += 10) rec(i, -34, 5, 7, '#1c1730'); rec(-32, -8, 8, 8, '#1c1730'); rec(24, -8, 8, 8, '#1c1730'); g.restore(); }
+  corredor(R.j[1 - k], t); corredor(p, t); for (const q of parts) { g.globalAlpha = Math.min(1, q[4] / 14); rec(q[0] - 3, q[1] - 3, 7, 7, q[5]); } g.globalAlpha = 1;
+  if (!N_.has('capgirat')) for (const q of textos) lletra(q.s, q.x, q.y, 26, q.c);
+  g.restore();
+  if (N_.has('capgirat')) for (const q of textos) lletra(q.s, q.x - ox, vh - terraY - q.y, 26, q.c);
+  if (N_.has('fosca')) { const x = p.x + 13 - ox, y = N_.has('capgirat') ? vh - terraY - p.y + 17 : terraY + p.y - 17, q = g.createRadialGradient(x + 40, y, 60, x + 40, y, 215); q.addColorStop(0, 'rgba(12,8,30,0)'); q.addColorStop(1, 'rgba(12,8,30,.97)'); g.fillStyle = q; g.fillRect(-20, -20, vw + 40, vh + 40); }
+  // marcador
+  const s = semafor(R); if (s === 'vermell') { g.strokeStyle = '#e3122b'; g.lineWidth = 14; g.strokeRect(7, 7, vw - 14, vh - 14); } if (s) { const x = vw / 2 - 48; g.fillStyle = TINTA; g.beginPath(); g.roundRect(x, 40, 96, 36, 18); g.fill(); [['vermell', '#ff3b4e'], ['groc', '#ffce3a'], ['verd', '#3ddc84']].forEach(([q, c], i) => bola(x + 20 + i * 28, 58, 11, s === q ? c : '#ffffff22')); }
+  const x1 = rot ? 74 : 16, x2 = vw - (rot ? 16 : mode === 2 && !Aparell.tactil && k ? 16 : 74), lw = x2 - x1 - 24; g.fillStyle = TINTA; g.beginPath(); g.roundRect(x1, 14, x2 - x1, 12, 6); g.fill(); for (const q of [R.j[1 - k], p]) { g.strokeStyle = '#fff'; g.lineWidth = 3; bola(x1 + 12 + lw * Math.min(1, q.x / f), 20, q === p ? 11 : 8, COL[q.k]); g.stroke(); }
+  for (const j of [0, 1]) for (let i = 0; i < PER_GUANYAR; i++) { const x = x1 + 12 + i * 21 + (j ? PER_GUANYAR * 21 + 14 : 0); g.strokeStyle = TINTA; g.lineWidth = 3; bola(x, 48, 7.5, i < punts[j] ? COL[j] : '#ffffff'); g.stroke(); }
+  if (N_.has('canvi') && estat === 'corre') { const q = 300 - t % 300; if (q < 70) lletra('Canvi!', vw / 2, vh * .36, 30 + (70 - q) * .3, '#7a2be0'); }
+  if (estat === 'compta') lletra(String(Math.ceil(compta / 50)), vw / 2, vh * .45, 110, COL[k]); if (estat === 'corre' && t < 35) lletra('Ja!', vw / 2, vh * .45, 90, COL[k]);
+  if (estat === 'fi') lletra(mode === 1 ? (R.guanya ? 'Guanya el robot' : 'Has guanyat!') : R.guanya === k ? 'Has guanyat!' : 'Has perdut', vw / 2, vh * .4, 46, COL[R.guanya]);
+  g.restore();
+}
+function lletra(s, x, y, m, c) { g.font = `400 ${m}px 'Alfa Slab One',serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = m * .22; g.strokeStyle = '#fff'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
+function pinta() { g.setTransform(e1, 0, 0, e1, 0, 0); if (!R) return; vistes.forEach((_, k) => vista(k)); if (mode === 2) { const [, , w, h] = vistes[0]; if (h < innerHeight) rec(0, innerHeight / 2 - 3, innerWidth, 6, TINTA); else rec(innerWidth / 2 - 3, 0, 6, innerHeight, TINTA); } }
+let abans = 0, acum = 0; function bucle(t) { acum = Math.min(acum + t - abans, 100); abans = t; while (acum >= 1000 / 60) { acum -= 1000 / 60; tic(); } pinta(); requestAnimationFrame(bucle); }
+menu(); requestAnimationFrame(bucle);
+}
+</script>
+</body>
+</html>
