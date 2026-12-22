@@ -20,7 +20,7 @@ h1,h2,h3{font:600 34px/1 var(--g);margin:0}p{margin:0}ul,ol{list-style:none;marg
 #app{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 svg{display:block}
 .menu{max-width:1180px;margin:0 auto;padding:22px 16px 32px;display:grid;gap:18px}
-.cap{display:grid;gap:12px}.cap h1{font-size:clamp(60px,15vw,120px);line-height:.8}.cap p{max-width:46ch}
+.cap{display:grid;gap:12px}.cap h1{font-size:clamp(60px,15vw,120px);line-height:.8}.cap p{max-width:60ch}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--carbo);border-radius:12px;padding:4px;max-width:520px}.seg button{min-height:48px;border-radius:9px;text-align:center;font-weight:700;line-height:1.1;padding:4px 8px}.seg [aria-pressed=true]{background:var(--os);color:var(--negre)}
 .cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px 12px}
 .carta{width:100%;display:grid;gap:6px;align-content:start}.carta svg.v,.carta>svg{width:100%;aspect-ratio:4/3;height:auto;border-radius:6px}.carta b{font:600 25px/1 var(--g)}.carta small{font-size:16px;color:var(--gris)}
@@ -83,7 +83,7 @@ function obre(id) {
 }
 function pinta() {
   const enc = vista === 'solucio' ? 'tot' : vista === 'narra' ? vistos : P.g.f, vell = $('.cos'), y = vell && vell.dataset.v === vista ? vell.scrollTop : 0;
-  app.innerHTML = `<div class="joc"><div class="quadre">${Dibuix.gravat(h.id, enc, novaL)}<div class="dalt"><button class="rod" data-a="menu" aria-label="Totes les històries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${ICO.menu}</svg></button>${P && vista !== 'solucio' ? `<span class="comptador">${P.g.n} ${P.g.n === 1 ? 'pregunta' : 'preguntes'}</span>` : ''}</div></div><div class="cos" data-v="${vista}">${V[vista]()}</div></div>`;
+  app.innerHTML = `<div class="joc"><div class="quadre">${Dibuix.gravat(h.id, enc, novaL).replace('slice', 'meet')}<div class="dalt"><button class="rod" data-a="menu" aria-label="Totes les històries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${ICO.menu}</svg></button>${P && vista !== 'solucio' ? `<span class="comptador">${P.g.n} ${P.g.n === 1 ? 'pregunta' : 'preguntes'}</span>` : ''}</div></div><div class="cos" data-v="${vista}">${V[vista]()}</div></div>`;
   $('.cos').scrollTop = y; novaL = -1; novaP = '';
 }
 const V = {
