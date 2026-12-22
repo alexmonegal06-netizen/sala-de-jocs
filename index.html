@@ -2,19 +2,19 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<title>Tres jocs</title>
-<meta name="claude:search" content="Tres jocs en català per a mòbil i ordinador en una sola pàgina: ECO, de plataformes i trencaclosques amb els teus propis ecos; Un sol botó, 30 nivells en què el botó canvia de feina; i El talp, de grup amb un traïdor secret. El menú són tres grans panells il·lustrats, un per joc, i els controls s'adapten a l'aparell.">
+<title>Sala de jocs</title>
+<meta name="claude:search" content="Sala de jocs en català per a mòbil i ordinador en una sola pàgina: Atrapa'm, una cursa nova cada dia contra els fantasmes dels amics; ECO, de plataformes i trencaclosques amb els teus propis ecos; Un sol botó, 30 nivells en què el botó canvia de feina; i El talp, de grup amb un traïdor secret. El menú són quatre grans panells il·lustrats, un per joc, i els controls s'adapten a l'aparell.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="ECO, Un sol botó i El talp: tres jocs en català per al mòbil i l'ordinador.">
+<meta name="description" content="Atrapa'm, ECO, Un sol botó i El talp: jocs en català per al mòbil i l'ordinador.">
 <meta name="theme-color" content="#10131c">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icona-192.png"><link rel="apple-touch-icon" href="icones/icona-180.png">
 <script src="comu.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Lilita+One&family=Rubik:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%;background:#10131c}
-body{display:grid;grid-template-columns:repeat(3,1fr);min-height:100vh;min-height:100dvh;font:17px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{display:grid;grid-template-columns:repeat(4,1fr);min-height:100vh;min-height:100dvh;font:17px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 a{position:relative;display:flex;flex-direction:column;color:var(--t);background:var(--f);text-decoration:none;overflow:hidden}
 svg{flex:1;width:100%;min-height:0;display:block;transition:transform .3s}
@@ -24,20 +24,32 @@ div{position:relative;background:var(--f);padding:20px clamp(16px,2.4vw,36px) ma
 h2{margin:0 0 6px;font:var(--l);line-height:1}
 p{margin:0 0 6px;max-width:34ch}
 small{font-size:15px;font-weight:600}
-#eco{--f:#1b2030;--t:#e9ecf5;--l:800 clamp(38px,4.6vw,60px) system-ui,sans-serif}
-#boto{--f:#ffd23f;--t:#1d1a2b;--l:400 clamp(36px,4.4vw,58px) 'Lilita One',system-ui,sans-serif}
-#talp{--f:#ff8f6b;--t:#2a1220;--l:800 clamp(36px,4.4vw,58px) Rubik,system-ui,sans-serif}
-@media (max-width:760px) and (orientation:portrait){
-body{grid-template:repeat(3,minmax(200px,1fr))/1fr}
-a{flex-direction:row;align-items:stretch}a:nth-of-type(2){flex-direction:row-reverse}
+#atrapam{--f:#9bdcf0;--t:#2b1a2e;--l:400 clamp(26px,3.1vw,46px) Bungee,system-ui,sans-serif}
+#eco{--f:#1b2030;--t:#e9ecf5;--l:800 clamp(34px,4vw,56px) system-ui,sans-serif}
+#boto{--f:#ffd23f;--t:#1d1a2b;--l:400 clamp(27px,3.4vw,52px) 'Lilita One',system-ui,sans-serif}
+#talp{--f:#ff8f6b;--t:#2a1220;--l:800 clamp(30px,3.6vw,52px) Rubik,system-ui,sans-serif}
+@media (max-width:1000px) and (min-width:601px) and (min-height:481px){body{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:100vh;height:100dvh}}
+@media (max-width:600px) and (orientation:portrait){
+body{grid-template:repeat(4,minmax(178px,1fr))/1fr}h2{font-size:32px}#atrapam h2{font-size:27px}
+a{flex-direction:row;align-items:stretch}a:nth-of-type(even){flex-direction:row-reverse}
 svg{flex:0 0 42%;width:42%;height:100%}div{flex:1;align-self:center;padding:16px;background:none}p{font-size:16px}
-#eco{padding-top:env(safe-area-inset-top)}}
+#atrapam{padding-top:env(safe-area-inset-top)}}
 @media (max-height:480px){body{height:100vh;height:100dvh;grid-template-rows:100%}div{padding-top:10px;padding-bottom:10px}p,small{font-size:14px}}
 @media (prefers-reduced-motion:reduce){svg{transition:none}}
 </style>
 </head>
 <body>
-<h1>Tres jocs</h1>
+<h1>Sala de jocs</h1>
+<a id="atrapam" href="atrapam/index.html">
+  <svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="66" cy="62" r="30" fill="#fff"/><path d="M0 190h40v-60h50v34h46v-70h54v50h50v-36h60v200H0z" fill="#7cc6de"/>
+    <path d="M-5 214h170v90H-5z" fill="#f3e3c7"/><path d="M212 176h100v130H212z" fill="#eac39a"/><path d="M-9 208h178v14H-9zM208 170h100v14H208z" fill="#d9623b"/>
+    <path d="M20 240h22v34H20zM68 240h22v34H68zM116 240h22v34h-22zM232 204h22v34h-22zM276 204h22v34h-22z" fill="#7d9aa5"/>
+    <g stroke="#2b1a2e" stroke-width="4"><rect x="48" y="150" width="46" height="46" rx="14" fill="#ffd23f" opacity=".65"/><path d="M58 196l-8 12M82 196l8 12" stroke-width="7" stroke-linecap="round"/><rect x="146" y="92" width="46" height="46" rx="14" fill="#fff"/><path d="M156 138l-12 8M180 138l12 6" stroke-width="7" stroke-linecap="round"/></g>
+    <path d="M148 120l-34-8 4 16 30 2zM146 119h46v9h-46z" fill="#d9263d"/><path d="M72 164h6v12h-6zM83 164h6v12h-6zM170 106h6v12h-6zM181 106h6v12h-6z" fill="#2b1a2e"/>
+  </svg>
+  <div><h2>Atrapa’m</h2><p>Un circuit nou cada dia. Corre contra els fantasmes.</p><small data-j="atrapam"></small></div>
+</a>
 <a id="eco" href="eco/index.html">
   <svg viewBox="0 0 300 300" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
     <rect y="250" width="300" height="50" fill="#3a435e"/><rect x="216" width="84" height="104" fill="#3a435e"/>
@@ -70,6 +82,8 @@ const llegeix = c => { try { return JSON.parse(localStorage.getItem(c)) || {}; }
 const posa = (j, t) => { document.querySelector(`[data-j=${j}]`).textContent = t; };
 function pinta() {
   const t = Aparell.tactil, e = Object.keys(llegeix('eco-progres-v1').millor || {}).length, b = (llegeix('un-sol-boto-v1').passats || []).length;
+  const a = (llegeix('atrapam-v1').dies || {})[Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5)];
+  posa('atrapam', a ? `Avui: ${(Math.round(a.t / .6) / 100).toFixed(2).replace('.', ',')} s` : t ? 'Mig minut, amb un dit' : 'Mig minut, amb l’espai');
   posa('eco', (e ? `${e} de 24 nivells` : '24 nivells') + (t ? ', amb el mòbil ajagut' : ', amb teclat'));
   posa('boto', (b ? `${b} de 30 nivells` : '30 nivells') + (t ? ', tocant la pantalla' : ', amb l’espai'));
   posa('talp', t ? '3 jugadors o més, un sol mòbil' : 'De 3 a 6 jugadors, un sol teclat');

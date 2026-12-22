@@ -1,9 +1,10 @@
 // Mode sense internet: sempre prova la xarxa primer (així els canvis arriben de seguida) i, si no n'hi ha, fa servir la còpia.
-const COPIA = 'jocs-1', FITXERS = ['index.html', 'comu.js', 'manifest.webmanifest', 'icones/icona-192.png', 'icones/icona-512.png', 'eco/index.html', 'boto/index.html', 'boto/nucli.js', 'talp/index.html', 'talp/nucli.js'];
+const COPIA = 'jocs-2', FITXERS = ['index.html', 'comu.js', 'manifest.webmanifest', 'icones/icona-192.png', 'icones/icona-512.png', 'eco/index.html', 'atrapam/index.html', 'atrapam/nucli.js', 'atrapam/xarxa.js', 'boto/index.html', 'boto/nucli.js', 'talp/index.html', 'talp/nucli.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(COPIA).then(c => c.addAll(FITXERS))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(x => x.startsWith('jocs-') && x !== COPIA).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  const u = new URL(e.request.url);                   // només els fitxers de la web i les lletres: els temps dels grups, mai de la còpia
+  if (e.request.method !== 'GET' || (u.origin !== location.origin && !/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))) return;
   e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(COPIA).then(m => m.put(e.request, c))); } return r; })
     .catch(async () => await caches.match(e.request, { ignoreSearch: true }) || (e.request.mode === 'navigate' && await caches.match(new URL(e.request.url.endsWith('/') ? 'index.html' : '', e.request.url).href)) || Response.error()));
 });

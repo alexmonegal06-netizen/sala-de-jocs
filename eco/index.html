@@ -28,6 +28,15 @@ button:disabled{opacity:.4;cursor:default}
 .fila{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 @media (max-height:640px),(max-width:600px){#capa{position:fixed;border-radius:0;gap:8px;z-index:2;background:#10131c}}
 @media (max-width:600px){#llista{grid-template-columns:repeat(4,minmax(52px,72px))}}
+/* ---- Amb teclat: el joc omple l'alçada, els textos van sobre la paret i la paret arriba fins a les vores ---- */
+html:not(.tactil),html:not(.tactil) body{background:#3a435e}
+html:not(.tactil) body{--ample:min(100vw,calc(100vh*5/3));--fila:calc(var(--ample)/20);gap:0;position:relative}
+html:not(.tactil) canvas{border-radius:0}
+html:not(.tactil) #dalt,html:not(.tactil) #baix{position:absolute;z-index:1;left:50%;width:var(--ample);margin-left:calc(var(--ample)/-2);height:var(--fila);padding:0 var(--fila);align-items:center;font-size:clamp(13px,calc(var(--fila)*.32),22px)}
+html:not(.tactil) #dalt{top:calc(50% - var(--ample)*.3);flex-wrap:nowrap}html:not(.tactil) #baix{display:flex;bottom:calc(50% - var(--ample)*.3)}
+html:not(.tactil) #dalt button{padding:0 .8em;height:min(44px,calc(var(--fila)*.8));white-space:nowrap}
+html:not(.tactil) #pista{font-size:inherit;color:#d5dbea}
+html:not(.tactil) #capa{position:fixed;border-radius:0;z-index:2;background:#10131cee}
 /* ---- Amb els dits: sempre ajagut, joystick a l'esquerra i botons rodons a la dreta ---- */
 #mou,#dreta,#gira,.dits{display:none}
 .tactil .dits{display:block}.tactil #bSo{display:none}

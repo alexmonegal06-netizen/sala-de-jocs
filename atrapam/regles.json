@@ -1,0 +1,25 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "g": {
+      "$g": {
+        ".read": "$g.matches(/^[a-z0-9]{16}$/)",
+        "n": { ".write": "$g.matches(/^[a-z0-9]{16}$/) && !data.exists() && newData.exists()", ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+        "d": {
+          "$d": {
+            "$j": {
+              ".write": "$g.matches(/^[a-z0-9]{16}$/) && $d.matches(/^[0-9]{5}$/) && $j.matches(/^[a-z0-9]{10}$/) && newData.exists() && (!data.exists() || newData.child('t').val() <= data.child('t').val())",
+              ".validate": "newData.hasChildren(['n', 'r', 't'])",
+              "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12" },
+              "r": { ".validate": "newData.isString() && newData.val().length <= 3000 && newData.val().matches(/^[A-Za-z0-9_-]*$/)" },
+              "t": { ".validate": "newData.isNumber() && newData.val() >= 600 && newData.val() <= 10800" },
+              "$altres": { ".validate": false }
+            }
+          }
+        },
+        "$altres": { ".validate": false }
+      }
+    }
+  }
+}
