@@ -9,12 +9,12 @@
 <meta name="theme-color" content="#10131c">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icona-192.png"><link rel="apple-touch-icon" href="icones/icona-180.png">
 <script src="comu.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bungee&family=Caveat:wght@700&family=Lilita+One&family=Rubik:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Alfa+Slab+One&family=Bungee&family=Caveat:wght@700&family=Lilita+One&family=Rubik:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%;background:#10131c}
-body{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(330px,1fr);min-height:100vh;min-height:100dvh;font:17px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(330px,1fr);min-height:100vh;min-height:100dvh;font:17px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 a{position:relative;display:flex;flex-direction:column;color:var(--t);background:var(--f);text-decoration:none;overflow:hidden}
 svg{flex:1 1 0;width:100%;height:0;min-height:130px;display:block;transition:transform .3s}
@@ -24,6 +24,7 @@ div{position:relative;background:var(--f);padding:14px clamp(16px,2.4vw,36px) 18
 h2{margin:0 0 6px;font:var(--l);line-height:1}
 p{margin:0 0 6px;max-width:34ch}
 small{font-size:15px;font-weight:600}
+#misteri{--f:#15122b;--t:#f5c451;--l:400 clamp(34px,3.9vw,60px) Limelight,serif;grid-column:span 2}#misteri p,#misteri small{color:#f4eedd}
 #atrapam{--f:#9bdcf0;--t:#2b1a2e;--l:400 clamp(26px,3.1vw,46px) Bungee,system-ui,sans-serif}
 #eco{--f:#1b2030;--t:#e9ecf5;--l:800 clamp(34px,4vw,56px) system-ui,sans-serif}
 #boto{--f:#ffd23f;--t:#1d1a2b;--l:400 clamp(27px,3.4vw,52px) 'Lilita One',system-ui,sans-serif}
@@ -32,16 +33,26 @@ small{font-size:15px;font-weight:600}
 #talp{--f:#ff8f6b;--t:#2a1220;--l:800 clamp(30px,3.6vw,52px) Rubik,system-ui,sans-serif}
 @media (max-width:1000px) and (min-width:601px) and (min-height:481px){body{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(300px,1fr)}}
 @media (max-width:600px) and (orientation:portrait){
-body{grid-template-columns:1fr;grid-auto-rows:minmax(172px,1fr)}h2{font-size:32px}#atrapam h2{font-size:27px}#foto h2{font-size:44px}#normes h2{font-size:25px}
-a{flex-direction:row;align-items:stretch}a:nth-of-type(even){flex-direction:row-reverse}
+body{grid-template-columns:1fr;grid-auto-rows:minmax(172px,1fr)}h2{font-size:32px}#misteri{grid-column:auto;flex-direction:column;min-height:270px}#misteri svg{flex:1 1 0;width:100%;height:0}#misteri div{align-self:stretch;flex:none}#misteri h2{font-size:36px}#atrapam h2{font-size:27px}#foto h2{font-size:44px}#normes h2{font-size:25px}
+a{flex-direction:row;align-items:stretch}a:nth-of-type(odd){flex-direction:row-reverse}
 svg{flex:0 0 42%;width:42%;height:100%}div{flex:1;align-self:center;padding:16px;background:none}p{font-size:16px}
-#atrapam{padding-top:env(safe-area-inset-top)}}
-@media (max-height:480px) and (min-width:481px){body{grid-auto-rows:minmax(270px,1fr)}div{padding-top:10px;padding-bottom:10px}p,small{font-size:15px}}
+#misteri{padding-top:env(safe-area-inset-top);flex-direction:column}}
+@media (max-height:480px) and (min-width:481px){body{grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(270px,1fr)}#misteri{grid-column:1/-1}div{padding-top:10px;padding-bottom:10px}p,small{font-size:15px}}
 @media (prefers-reduced-motion:reduce){svg{transition:none}}
 </style>
 </head>
 <body>
 <h1>Sala de jocs</h1>
+<a id="misteri" href="misteri/index.html">
+  <svg viewBox="0 60 600 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="500" cy="112" r="30" fill="#f7e7b4"/><g fill="#fff"><circle cx="60" cy="96" r="2"/><circle cx="130" cy="130" r="2"/><circle cx="430" cy="84" r="2"/><circle cx="560" cy="170" r="2"/></g><path d="M-400 300v-44q300-40 600-20t800 0v64z" fill="#0d0a1d"/>
+    <path d="M170 270V150l130-66 130 66v120z" fill="#2f2759"/><path d="M152 156L300 80l148 76-8 13L300 98 160 169z" fill="#0d0a1d"/>
+    <g fill="#f5c451"><rect x="192" y="160" width="60" height="50" rx="4"/><rect x="348" y="160" width="60" height="50" rx="4"/></g><rect x="270" y="136" width="60" height="50" rx="4" fill="#e2434b"/><path d="M284 186q-6-36 16-40 22 4 16 40z" fill="#15122b"/>
+    <g><path d="M204 210q2-14 18-14t18 14z" fill="#e85d4a"/><circle cx="222" cy="172" r="7" fill="#e9e6df"/><ellipse cx="222" cy="186" rx="12" ry="13" fill="#f0c29a"/><path d="M210 184q0-13 12-13t12 13q-4-7-12-7t-12 7z" fill="#e9e6df"/><path d="M360 210q2-14 18-14t18 14z" fill="#6a4fc4"/><ellipse cx="378" cy="188" rx="12" ry="13" fill="#d99a6c"/><path d="M360 180q18 6 36 0v4q-18 6-36 0zM367 179v-13q11-4 22 0v13z" fill="#15122b"/></g><g fill="#15122b"><circle cx="217" cy="187" r="2"/><circle cx="227" cy="187" r="2"/><circle cx="373" cy="189" r="2"/><circle cx="383" cy="189" r="2"/></g>
+    <path d="M280 270v-50q20-16 40 0v50z" fill="#0d0a1d"/>
+  </svg>
+  <div><h2>El misteri del dia</h2><p>Quatre sospitosos, deu preguntes i un de sol que menteix.</p><small data-j="misteri"></small></div>
+</a>
 <a id="atrapam" href="atrapam/index.html">
   <svg viewBox="0 78 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <circle cx="252" cy="118" r="24" fill="#fff"/><path d="M0 190h40v-60h50v34h46v-70h54v50h50v-36h60v200H0z" fill="#7cc6de"/>
@@ -108,6 +119,8 @@ function pinta() {
   posa('atrapam', a ? `Avui: ${(Math.round(a.t / .6) / 100).toFixed(2).replace('.', ',')} s` : t ? 'Mig minut, amb un dit' : 'Mig minut, amb l’espai');
   const f = llegeix('foto-final-v1'), fn = Object.keys(f.passats || {}).length, fd = (f.dies || {})[Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5)];
   posa('foto', fd && fd.fet ? `Foto d’avui: clavada en ${fd.n}` : fn ? `${fn} de 36 nivells, i una foto cada dia` : '36 nivells, i una foto cada dia');
+  const m = (llegeix('misteri-v1').dies || {})[Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5)];
+  posa('misteri', m ? m.be ? `Cas d’avui resolt amb ${m.n} ${m.n === 1 ? 'pregunta' : 'preguntes'}` : 'El cas d’avui se t’ha escapat' : 'Un cas nou cada dia');
   posa('normes', t ? '2 jugadors, un sol mòbil. O contra el robot' : '2 jugadors, un sol teclat. O contra el robot');
   posa('eco', (e ? `${e} de 24 nivells` : '24 nivells') + (t ? ', amb el mòbil ajagut' : ', amb teclat'));
   posa('boto', (b ? `${b} de 30 nivells` : '30 nivells') + (t ? ', tocant la pantalla' : ', amb l’espai'));
