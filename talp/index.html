@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>El talp</title>
+<meta name="claude:search" content="Joc de grup en català per a 3 a 8 jugadors amb un sol mòbil al mig de la taula, o de 3 a 6 amb un sol teclat. Tothom aguanta un pilar del pont amb el dit mentre hi passa un camió, i un talp secret aixeca el dit d'amagat per fer-lo caure. Partides d'un parell de minuts, rols ocults i votació final, amb un pont il·lustrat sobre un riu.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap">
+<meta name="theme-color" content="#ff8f6b">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icones/icona-192.png"><link rel="apple-touch-icon" href="../icones/icona-180.png">
+<script src="../comu.js"></script>
+<style>
+:root{color-scheme:light;--cel:#ff8f6b;--paper:#fff4e6;--tinta:#2a1220;--accent:#0f6b75}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--tinta);font:18px/1.45 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#marc{background:linear-gradient(var(--cel) 50%,var(--accent) 50%)}
+canvas{display:block;width:100%;max-width:900px;margin:auto;aspect-ratio:9/5}
+#pla{padding:18px 16px 28px;max-width:560px;margin:auto}
+h1{font-size:clamp(34px,10vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800}
+h2{font-size:clamp(25px,7vw,34px);line-height:1.1;margin:0 0 8px;font-weight:800}
+p{margin:0 0 12px}ol{margin:0 0 14px;padding-left:22px}li{margin-bottom:6px}
+button{font:inherit;font-weight:600;color:inherit;min-height:50px;border-radius:12px;border:3px solid var(--tinta);background:#fff;padding:8px 14px;cursor:pointer;touch-action:none}
+button:disabled{opacity:.35}
+button.p{background:var(--tinta);color:var(--paper);width:100%;font-size:20px;min-height:60px;margin-top:8px}
+button[aria-pressed=true]{background:var(--accent);color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ops{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}.ops button{padding:8px 4px}
+#pla .vots{grid-template-columns:repeat(2,1fr)}
+.mira{width:100%;min-height:230px;font-size:22px;display:grid;place-content:center;text-align:center}
+.mira b{font-size:40px;line-height:1.1;font-weight:800}
+.rol #marc{display:none}
+.vies{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;margin:14px 0}
+.via{height:20px;border:2px solid var(--tinta);border-radius:6px;position:relative;overflow:hidden;background:#fff}
+.via i{position:absolute;top:0;bottom:0;background:var(--tinta);min-width:3px}
+/* Mentre es juga, la pantalla és una taula: dits a dalt i a baix, pont al mig. */
+.joc{overflow:hidden;background:var(--cel);touch-action:none;overscroll-behavior:none}
+.joc #tot{height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(110px,1fr) auto minmax(110px,1fr)}
+.joc #marc{grid-row:2;position:relative}
+.joc canvas{max-height:calc(100dvh - 230px);width:auto;max-width:100%}
+.joc #pla{display:contents}
+.fila{display:flex;gap:6px;padding:6px}
+.dit{flex:1;border:3px solid var(--tinta);border-radius:16px;display:grid;place-content:center;text-align:center;font-weight:800;font-size:17px;touch-action:none}
+.dalt .dit{transform:rotate(180deg)}
+.dit.avis{animation:avis .22s infinite alternate;font-size:22px}
+@keyframes avis{to{background:var(--tinta)!important;color:#fff!important}}
+@media (prefers-reduced-motion:reduce){.dit.avis{animation:none;outline:8px solid var(--tinta);outline-offset:-10px}}
+.pc.joc #tot{grid-template-rows:auto minmax(110px,170px);align-content:center}.pc.joc #marc{grid-row:1}.pc.joc .fila{grid-row:2;width:100%;max-width:1000px;margin:auto;height:100%}.pc.joc canvas{max-height:calc(100dvh - 190px)}
+.dit b{font-size:44px;line-height:1.1}.dit.premut{box-shadow:inset 0 0 0 7px var(--tinta)}
+.enllac{color:inherit;display:grid;place-items:center;min-height:48px;margin-top:8px}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:800;font-size:clamp(22px,6vw,40px);pointer-events:none;padding:0 20px;line-height:1.15}
+#msg:not(:empty){background:#fff4e6cc}
+</style>
+</head>
+<body>
+<div id="tot"><div id="marc"><canvas id="c" width="900" height="500" aria-label="El pont"></canvas><div id="msg"></div></div><main id="pla"></main></div>
+<script src="nucli.js"></script>
+<script>
+{
+const $ = q => document.querySelector(q), ctx = $('#c').getContext('2d'), pla = $('#pla');
+const NOMS = ['Groc', 'Verd', 'Blanc', 'Lila', 'Blau', 'Vermell', 'Taronja', 'Rosa'];
+const COL = ['#ffd23f', '#3bceac', '#ffffff', '#7b2d8b', '#2f6fed', '#d7263d', '#ff9f1c', '#ffb3c6'], FOSC = [3, 4, 5];
+const pinzell = i => `background:${COL[i]};color:${FOSC.includes(i) ? '#fff' : '#2a1220'}`;
+const CLAU = 'talp-dits-v1';
+// A l'ordinador, una tecla per jugador, ben separades perquè hi càpiguen les mans.
+const LLETRES = { 3: 'QVP', 4: 'QCMP', 5: 'QXTMP', 6: 'QZTBUP' };
+let pc, topall;
+const mira = () => { pc = !Aparell.tactil; topall = pc ? 6 : navigator.maxTouchPoints > 2 ? Math.min(8, navigator.maxTouchPoints) : 8; };
+mira();
+let n = 4; try { n = +localStorage.getItem(CLAU) || 4; } catch (e) {} n = Math.max(3, Math.min(n, topall));
+let s = null, mode = 'inici', torn = 0, vist = false, compte = 0, espera = 0, acusat = -1, dits = new Map(), tecles = new Set(), anim = null, sacseig = 0, abans = 0, acum = 0;
+
+let ac;
+function so(f1, f2, d, tipus = 'triangle', vol = .12) {
+  try {
+    ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = tipus; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch (e) {}
+}
+// ---------- Dibuix ----------
+const X0 = 60, X1 = 840, TERRA = 300, DALT = 190, AMPLE = 260;
+function linia(x1, y1, x2, y2, g, c) { ctx.lineCap = 'round'; ctx.strokeStyle = '#2a1220'; ctx.lineWidth = g + 4; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = g; ctx.stroke(); }
+function camio(x, y, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = '#2a1220'; ctx.lineWidth = 4;
+  const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x, y, w, h, 5); ctx.fill(); ctx.stroke(); };
+  r(-62, -66, 80, 52, '#d7263d'); r(20, -50, 38, 36, '#ffd23f'); r(36, -44, 16, 15, '#d8f3ff');
+  for (const q of [-42, -10, 38]) { ctx.fillStyle = '#2a1220'; ctx.beginPath(); ctx.arc(q, -10, 11, 0, 7); ctx.fill(); ctx.fillStyle = '#fff4e6'; ctx.beginPath(); ctx.arc(q, -10, 4, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+const enfonsa = x => s ? 34 * Math.min(1, s.dany / s.resist) * Math.sin(Math.PI * (x - X0) / (X1 - X0)) : 0;   // el pont es vincla com més dany té
+function pinta() {
+  const a = anim, cau = a ? a.tram : -1, m = s ? s.n : 6;
+  ctx.fillStyle = '#ff8f6b'; ctx.fillRect(0, 0, 900, 500);
+  ctx.fillStyle = '#ffd9a0'; ctx.beginPath(); ctx.arc(660, 110, 60, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e8684f'; ctx.beginPath(); ctx.moveTo(0, 330); for (const [x, y] of [[90, 215], [190, 290], [330, 170], [470, 290], [600, 215], [740, 300], [850, 220], [900, 260], [900, 420], [0, 420]]) ctx.lineTo(x, y); ctx.fill();
+  ctx.fillStyle = '#0f6b75'; ctx.fillRect(0, 410, 900, 90); ctx.fillStyle = '#3f9aa1'; for (let i = 0; i < 9; i++) ctx.fillRect(60 + i * 97 + (i % 2) * 20, 430 + (i * 23) % 50, 46, 4);
+  ctx.save(); if (sacseig > 0) ctx.translate((Math.random() - .5) * sacseig, (Math.random() - .5) * sacseig);
+  ctx.fillStyle = '#5b2a3c';
+  ctx.fillRect(-20, TERRA, X0 + 26, 220); ctx.fillRect(X1 - 6, TERRA, 90, 220);
+  // Un pilar per jugador, del seu color.
+  for (let i = 0; i < m; i++) { const x = X0 + (i + .5) * (X1 - X0) / m, y = TERRA + enfonsa(x); if (Math.floor((x - X0) / AMPLE) === cau) continue; ctx.fillStyle = COL[i]; ctx.strokeStyle = '#2a1220'; ctx.lineWidth = 4; ctx.beginPath(); ctx.rect(x - 11, y, 22, 210); ctx.fill(); ctx.stroke(); }
+  const segs = [];
+  for (let t = 0; t < 3; t++) for (let i = 0; i < 6; i++) {
+    const w = AMPLE / 6, x = X0 + t * AMPLE + i * w, f = q => enfonsa(q);
+    segs.push({ t, i, x1: x, y1: TERRA + f(x), x2: x + w, y2: TERRA + f(x + w), g: 9, c: '#fff4e6' }, { t, i: i + 7, x1: x, y1: (i % 2 ? DALT : TERRA) + f(x), x2: x + w, y2: (i % 2 ? TERRA : DALT) + f(x + w), g: 6, c: '#c9a59a' });
+    if (i < 5) segs.push({ t, i: i + 14, x1: x + w / 2, y1: DALT + f(x), x2: x + w * 1.5, y2: DALT + f(x + w), g: 5, c: '#fff4e6' });
+  }
+  for (const q of segs) {
+    let dy = 0, rot = 0; if (q.t === cau) { const k = (q.i * 37 % 11) / 11, tt = Math.max(0, a.tc - k * .25); dy = Math.min(420 * tt * tt, 250); rot = (k - .5) * 3 * Math.min(tt, 1); }
+    const mx = (q.x1 + q.x2) / 2, my = (q.y1 + q.y2) / 2; ctx.save(); ctx.translate(mx, my + dy); ctx.rotate(rot); linia(q.x1 - mx, q.y1 - my, q.x2 - mx, q.y2 - my, q.g, q.c); ctx.restore();
+  }
+  if (a) camio(a.x, a.y, a.rot); else { const x = s ? X0 + (X1 - X0) * s.t / DURADA : 330; camio(x, TERRA - 4 + enfonsa(x), 0); }
+  if (a && a.esq > 0 && a.esq < 1) { ctx.fillStyle = '#d8f3ff'; for (let i = 0; i < 12; i++) { const v = i / 11 - .5; ctx.beginPath(); ctx.arc(a.x + v * 260 * a.esq, 415 - 600 * a.esq * (1 - a.esq) * (1 - Math.abs(v)), 8 * (1 - a.esq) + 2, 0, 7); ctx.fill(); } }
+  ctx.restore();
+  if (s && mode === 'joc') {
+    const f = Math.max(0, 1 - s.dany / s.resist); ctx.fillStyle = '#2a1220'; ctx.fillRect(296, 26, 308, 30); ctx.fillStyle = f > .35 ? '#fff4e6' : '#ffd23f'; ctx.fillRect(300, 30, 300 * f, 22);
+    ctx.fillStyle = '#2a1220'; ctx.font = '800 24px Rubik,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Resistència del pont', 450, 84);
+  }
+}
+// ---------- Pantalles ----------
+const PANT = {
+  inici: () => (n = Math.min(n, topall), `<h1>El talp</h1><p>Passa un camió per un pont, i cadascú n’aguanta un pilar amb el dit. Però un de vosaltres és el talp.</p>
+    <ol><li><b>No aixequis el dit</b> ${pc ? 'de la teva tecla' : 'del teu color'}.</li><li><b>Si el teu color parpelleja,</b> aixeca’l i torna’l a posar de seguida.</li><li><b>Si ets el talp,</b> aixeca’l d’amagat fins que caigui el pont.</li></ol>
+    <p>Si el camió arriba, perd el talp. Si el pont cau, encara el podeu enxampar votant.</p>
+    <p><b>Quants sou?</b></p><div class="ops">${[3, 4, 5, 6, 7, 8].map(k => `<button data-a="quants" data-v="${k}" aria-pressed="${k === n}" ${k > topall ? 'disabled' : ''}>${k}</button>`).join('')}</div>
+    ${pc ? '<p>Jugueu tots al mateix teclat, amb una tecla cadascú. Per jugar-hi amb els dits, obriu-lo al mòbil.</p>' : topall < 8 ? `<p>Aquesta pantalla nota fins a ${topall} dits alhora. En una tauleta hi cap més gent.</p>` : ''}
+    <button class="p" data-a="comenca">Juguem</button><a class="enllac" href="../index.html">Tots els jocs</a>`),
+  rol: () => `<h2>${NOMS[torn]}, ${pc ? 'vine a la pantalla' : 'agafa el mòbil'}</h2><p>Que no miri ningú més. Mantén premut el requadre per veure qui ets.</p>
+    <button class="mira" id="mira" style="${pinzell(torn)}">Mantén premut</button>
+    <button class="p" data-a="seguent" ${vist ? '' : 'disabled'}>${torn < s.n - 1 ? pc ? `Fet. Ara, el ${NOMS[torn + 1]}` : `Fet. Passa’l al ${NOMS[torn + 1]}` : pc ? 'Fet. Tots al teclat' : 'Fet. Deixa’l pla al mig de la taula'}</button>`,
+  joc: () => { const b = Math.ceil(s.n / 2), d = i => `<div class="dit" data-d="${i}" style="${pinzell(i)}">${pc ? `<b>${LLETRES[s.n][i]}</b>` : ''}<span>${NOMS[i]}</span></div>`; const l = [...Array(s.n).keys()];
+    if (pc) return `<div class="fila">${l.map(d).join('')}</div>`;
+    return `<div class="fila dalt" style="grid-row:1">${l.slice(b).reverse().map(d).join('')}</div><div class="fila" style="grid-row:3">${l.slice(0, b).map(d).join('')}</div>`; },
+  vot: () => `<h2>El pont ha caigut!</h2><p>Última oportunitat: compteu fins a tres i assenyaleu tots alhora. Qui és el talp? Si hi ha empat, torneu a assenyalar.</p>
+    <div class="ops vots">${NOMS.slice(0, s.n).map((x, i) => `<button data-a="acusa" data-v="${i}" style="${pinzell(i)}">${x}</button>`).join('')}</div>`,
+  final() {
+    const passa = s.fi === 'passa', be = passa || acusat === s.talp;
+    return `<h1>${passa ? 'El camió ha passat!' : be ? 'Enxampat!' : 'Us ha enganyat!'}</h1><p><b>${be ? 'Guanya l’equip.' : 'Guanya el talp.'}</b> El talp era el <b>${NOMS[s.talp]}</b>${!passa && !be ? `, i heu acusat el ${NOMS[acusat]}` : ''}.</p>
+    <p>Quan ha aixecat el dit cadascú sense que toqués:</p>
+    <div class="vies">${s.registre.map((r, i) => `<span>${NOMS[i]}${i === s.talp ? ' (talp)' : ''}</span><div class="via" style="background:${COL[i]}">${r.map(([a, b]) => `<i style="left:${100 * a / DURADA}%;width:${100 * (b - a + 1) / DURADA}%"></i>`).join('')}</div><span>${segons(s, i).toFixed(1).replace('.', ',')} s</span>`).join('')}</div>
+    <button class="p" data-a="comenca">Una altra</button> <button data-a="inici" style="margin-top:10px">Canvia el nombre de jugadors</button>`;
+  },
+};
+function vesA(m) { mode = m; document.body.className = ({ rol: 'rol', joc: 'joc' }[m] || '') + (pc ? ' pc' : ''); $('#msg').textContent = ''; pla.innerHTML = PANT[m](); pinta(); scrollTo(0, 0); }
+const ACC = {
+  quants(v) { n = v; try { localStorage.setItem(CLAU, n); } catch (e) {} vesA('inici'); },
+  comenca() { s = crea(n); torn = 0; vist = false; anim = null; vesA('rol'); },
+  seguent() { torn++; vist = false; if (torn < s.n) vesA('rol'); else { compte = 180; espera = 0; dits.clear(); tecles.clear(); vesA('joc'); } },
+  acusa(v) { acusat = v; so(v === s.talp ? 520 : 200, v === s.talp ? 1040 : 90, .4); vesA('final'); },
+  inici() { s = null; anim = null; vesA('inici'); },
+};
+pla.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) ACC[b.dataset.a](b.dataset.v === undefined ? undefined : +b.dataset.v); });
+// ---------- Dits ----------
+function amaga() { const b = $('#mira'); if (!b || !b.dataset.obert) return; delete b.dataset.obert; b.textContent = 'Mantén premut'; b.nextElementSibling.disabled = false; }
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest('#mira')) { const b = $('#mira'); b.dataset.obert = 1; vist = true; b.innerHTML = s.talp === torn ? '<b>Ets el talp</b>Fes caure el pont' : '<b>Ets de l’equip</b>No aixequis el dit'; return; }
+  const d = e.target.closest('.dit'); if (d && !pc) { e.preventDefault(); dits.set(e.pointerId, +d.dataset.d); }
+});
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, e => { dits.delete(e.pointerId); amaga(); });
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (mode === 'joc') e.preventDefault(); }, { passive: false });
+addEventListener('keydown', e => { if (mode !== 'joc' || !pc || !/^Key/.test(e.code)) return; const i = LLETRES[s.n].indexOf(e.code[3]); if (i >= 0) { e.preventDefault(); tecles.add(i); } });
+addEventListener('keyup', e => { if (s && pc && /^Key/.test(e.code)) tecles.delete(LLETRES[s.n].indexOf(e.code[3])); });
+Aparell.enCanviar(() => { if (mode !== 'inici') return; mira(); vesA('inici'); });   // a mitja partida no es canvia de controls
+const pausa = () => { dits.clear(); tecles.clear(); amaga(); if (mode === 'joc' && !s.fi) compte = 180; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pausa(); }); addEventListener('blur', pausa);
+// ---------- Bucle ----------
+function posats() { const p = Array(s.n).fill(false); for (const i of [...dits.values(), ...tecles]) if (i < s.n) p[i] = true; return p; }
+function tic() {
+  if (sacseig > 0) sacseig -= .4;
+  if (anim) return ticFinal();
+  const p = posats(), msg = $('#msg'); document.querySelectorAll('.dit').forEach(d => d.classList.toggle('premut', pc && p[d.dataset.d]));
+  if (compte > 0) {                                  // tothom ha de tenir el dit posat durant el compte enrere
+    if (!p.every(Boolean)) { compte = 180; espera++; msg.textContent = `Poseu tots el dit ${pc ? 'a la vostra tecla' : 'al vostre color'} (${p.filter(Boolean).length} de ${s.n})` + (pc && espera > 900 ? '. Si en falta alguna, el teclat no en nota tantes: sigueu menys o jugueu-hi al mòbil.' : ''); }
+    else { compte--; msg.textContent = compte ? Math.ceil(compte / 60) : ''; if (compte % 60 === 59) so(440, 440, .1); }
+    return;
+  }
+  const ev = pas(s, p);
+  if (ev === 'cruix') { if (sacseig < 3) so(170 + Math.random() * 60, 60, .2, 'sawtooth', .08); sacseig = 9; }
+  document.querySelectorAll('.dit').forEach(d => { const i = +d.dataset.d, a = s.avisos[i] > 0, t = a ? s.alcat[i] ? 'Torna-hi!' : 'Aixeca!' : NOMS[i], e = d.lastChild; if (e.textContent !== t) { e.textContent = t; if (t === 'Aixeca!') so(900, 900, .12); } d.classList.toggle('avis', a); });
+  if (ev === 'cau' || ev === 'passa') {
+    const x = X0 + (X1 - X0) * s.t / DURADA; document.querySelectorAll('.dit').forEach(d => { d.classList.remove('avis'); d.lastChild.textContent = NOMS[d.dataset.d]; });
+    anim = { x, y: TERRA - 4 + enfonsa(x), rot: 0, tc: 0, esq: 0, tram: ev === 'cau' ? Math.min(2, Math.floor((x - X0) / AMPLE)) : -1 }; anim.y0 = anim.y;
+    if (ev === 'cau') { so(300, 40, .8, 'square'); try { navigator.vibrate?.(200); } catch (e) {} } else { so(520, 780, .2); setTimeout(() => so(780, 1040, .35), 180); }
+  }
+}
+function ticFinal() {
+  const a = anim; if (a.acabat) return; a.tc += 1 / 60;
+  if (a.tram >= 0) { a.y = Math.min(a.y0 + 420 * a.tc * a.tc, 580); a.rot = .9 * a.tc; if (a.y > 410) { if (!a.esq) so(500, 60, .6, 'sawtooth', .1); a.esq += 1 / 48; } } else a.x += 3;
+  if (a.tc > 2.4) { a.acabat = true; vesA(a.tram >= 0 ? 'vot' : 'final'); }
+}
+function bucle(t) { acum = Math.min(acum + t - abans, 100); abans = t; while (acum >= 1000 / 60) { acum -= 1000 / 60; if (mode === 'joc') tic(); } if (mode === 'joc') pinta(); requestAnimationFrame(bucle); }
+vesA('inici'); requestAnimationFrame(bucle);
+}
+</script>
+</body>
+</html>

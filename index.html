@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Tres jocs</title>
+<meta name="claude:search" content="Tres jocs en català per a mòbil i ordinador en una sola pàgina: ECO, de plataformes i trencaclosques amb els teus propis ecos; Un sol botó, 30 nivells en què el botó canvia de feina; i El talp, de grup amb un traïdor secret. El menú són tres grans panells il·lustrats, un per joc, i els controls s'adapten a l'aparell.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ECO, Un sol botó i El talp: tres jocs en català per al mòbil i l'ordinador.">
+<meta name="theme-color" content="#10131c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icona-192.png"><link rel="apple-touch-icon" href="icones/icona-180.png">
+<script src="comu.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:#10131c}
+body{display:grid;grid-template-columns:repeat(3,1fr);min-height:100vh;min-height:100dvh;font:17px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+a{position:relative;display:flex;flex-direction:column;color:var(--t);background:var(--f);text-decoration:none;overflow:hidden}
+svg{flex:1;width:100%;min-height:0;display:block;transition:transform .3s}
+a:hover svg,a:focus-visible svg{transform:scale(1.04)}
+a:focus-visible{outline:5px solid #fff;outline-offset:-10px}
+div{position:relative;background:var(--f);padding:20px clamp(16px,2.4vw,36px) max(26px,env(safe-area-inset-bottom))}
+h2{margin:0 0 6px;font:var(--l);line-height:1}
+p{margin:0 0 6px;max-width:34ch}
+small{font-size:15px;font-weight:600}
+#eco{--f:#1b2030;--t:#e9ecf5;--l:800 clamp(38px,4.6vw,60px) system-ui,sans-serif}
+#boto{--f:#ffd23f;--t:#1d1a2b;--l:400 clamp(36px,4.4vw,58px) 'Lilita One',system-ui,sans-serif}
+#talp{--f:#ff8f6b;--t:#2a1220;--l:800 clamp(36px,4.4vw,58px) Rubik,system-ui,sans-serif}
+@media (max-width:760px) and (orientation:portrait){
+body{grid-template:repeat(3,minmax(200px,1fr))/1fr}
+a{flex-direction:row;align-items:stretch}a:nth-of-type(2){flex-direction:row-reverse}
+svg{flex:0 0 42%;width:42%;height:100%}div{flex:1;align-self:center;padding:16px;background:none}p{font-size:16px}
+#eco{padding-top:env(safe-area-inset-top)}}
+@media (max-height:480px){body{height:100vh;height:100dvh;grid-template-rows:100%}div{padding-top:10px;padding-bottom:10px}p,small{font-size:14px}}
+@media (prefers-reduced-motion:reduce){svg{transition:none}}
+</style>
+</head>
+<body>
+<h1>Tres jocs</h1>
+<a id="eco" href="eco/index.html">
+  <svg viewBox="0 0 300 300" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+    <rect y="250" width="300" height="50" fill="#3a435e"/><rect x="216" width="84" height="104" fill="#3a435e"/>
+    <rect x="246" y="104" width="24" height="146" fill="#ffd166" opacity=".25"/><rect x="38" y="242" width="46" height="8" rx="2" fill="#ffd166"/>
+    <g id="cos"><rect x="42" y="194" width="40" height="48" rx="10" fill="#4cc9f0" opacity=".6"/><rect x="56" y="208" width="6" height="11" fill="#10131c"/><rect x="69" y="208" width="6" height="11" fill="#10131c"/></g>
+    <rect x="112" y="150" width="40" height="48" rx="10" fill="#f78fb3" opacity=".6"/><rect x="127" y="164" width="6" height="11" fill="#10131c"/><rect x="140" y="164" width="6" height="11" fill="#10131c"/>
+    <rect x="124" y="102" width="40" height="48" rx="10" fill="#fff"/><rect x="140" y="116" width="6" height="11" fill="#10131c"/><rect x="153" y="116" width="6" height="11" fill="#10131c"/>
+  </svg>
+  <div><h2>ECO</h2><p>Rebobina el temps i fes equip amb tu mateix.</p><small data-j="eco"></small></div>
+</a>
+<a id="boto" href="boto/index.html">
+  <svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="150" cy="168" r="112" fill="none" stroke="#1d1a2b" stroke-width="5" opacity=".25"/><circle cx="150" cy="168" r="78" fill="#fff" stroke="#1d1a2b" stroke-width="10"/>
+    <circle cx="126" cy="156" r="11" fill="#1d1a2b"/><circle cx="174" cy="156" r="11" fill="#1d1a2b"/>
+    <path d="M150 14l10 20 22 3-16 16 4 22-20-11-20 11 4-22-16-16 22-3z" fill="#fff" stroke="#1d1a2b" stroke-width="5" stroke-linejoin="round"/>
+  </svg>
+  <div><h2>Un sol botó</h2><p>Què fa el botó? A cada nivell, una cosa diferent.</p><small data-j="boto"></small></div>
+</a>
+<a id="talp" href="talp/index.html">
+  <svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="216" cy="74" r="38" fill="#ffd9a0"/><path d="M0 200L60 130l50 50 70-80 60 70 60-40v90H0z" fill="#e8684f"/><rect y="244" width="300" height="56" fill="#0f6b75"/>
+    <g stroke="#2a1220" stroke-width="4"><rect x="34" y="190" width="18" height="120" fill="#ffd23f"/><rect x="104" y="190" width="18" height="120" fill="#3bceac"/><rect x="178" y="206" width="18" height="100" fill="#7b2d8b" transform="rotate(9 187 206)"/><rect x="248" y="190" width="18" height="120" fill="#fff"/>
+    <path d="M-10 182H150l74 14 86-14v12l-86 14-74-14H-10z" fill="#fff4e6"/><rect x="58" y="122" width="62" height="42" rx="5" fill="#d7263d"/><path d="M122 164v-30h22l12 14v16z" fill="#ffd23f"/><circle cx="78" cy="170" r="10" fill="#2a1220"/><circle cx="138" cy="170" r="10" fill="#2a1220"/></g>
+  </svg>
+  <div><h2>El talp</h2><p>Aguanteu el pont entre tots. Un de vosaltres el vol fer caure.</p><small data-j="talp"></small></div>
+</a>
+<script>
+{
+const llegeix = c => { try { return JSON.parse(localStorage.getItem(c)) || {}; } catch (e) { return {}; } };
+const posa = (j, t) => { document.querySelector(`[data-j=${j}]`).textContent = t; };
+function pinta() {
+  const t = Aparell.tactil, e = Object.keys(llegeix('eco-progres-v1').millor || {}).length, b = (llegeix('un-sol-boto-v1').passats || []).length;
+  posa('eco', (e ? `${e} de 24 nivells` : '24 nivells') + (t ? ', amb el mòbil ajagut' : ', amb teclat'));
+  posa('boto', (b ? `${b} de 30 nivells` : '30 nivells') + (t ? ', tocant la pantalla' : ', amb l’espai'));
+  posa('talp', t ? '3 jugadors o més, un sol mòbil' : 'De 3 a 6 jugadors, un sol teclat');
+}
+pinta(); Aparell.enCanviar(pinta); addEventListener('pageshow', pinta);
+}
+</script>
+</body>
+</html>
