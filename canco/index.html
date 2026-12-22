@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Endevina la cançó</title>
+<meta name="description" content="Cinc pistes per cançó, que valen de 5 a 1 segons. Pica, digues-la i guanya. Sol o en colla.">
+<meta property="og:title" content="Endevina la cançó"><meta property="og:description" content="Cinc pistes per cançó, que valen de 5 a 1 segons. Pica i digues-la."><meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c1a3a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icones/icona-192.png"><link rel="apple-touch-icon" href="../icones/icona-180.png">
+<script src="../comu.js"></script>
+<style>
+:root{color-scheme:light;--nit:#1c1a3a;--mao:#c4323a;--maof:#a3242f;--crema:#fbe6c8;--clar:#fff6e6;--tinta:#2b1512;--menta:#7fd1ae;--llum:#ffc52e;--l:Shrikhand,Georgia,serif}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--mao);color:var(--clar);font:16px/1.35 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button,a,input{font:inherit;color:inherit}button,a{cursor:pointer;border:0;background:none;padding:0;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid var(--llum);outline-offset:2px}
+h1,h2{font:400 40px/1.02 var(--l);margin:0}p{margin:0}
+#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#vis{position:relative;flex:1 1 0;min-height:0;overflow:hidden}#vis svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+[data-f=menu] #vis,[data-f=final] #vis{background:var(--nit)}
+#cos{flex:none;width:100%;max-width:560px;margin:0 auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:11px}
+.seg{display:flex;gap:5px;background:var(--maof);border-radius:14px;padding:5px}
+.seg button{flex:1 1 auto;min-height:42px;border-radius:10px;font-weight:600;padding:2px 2px;line-height:1.1;font-size:15px}.seg button[aria-pressed=true]{background:var(--clar);color:var(--tinta)}
+.fila{display:grid;grid-template-columns:62px 1fr;gap:9px 10px;align-items:center}.fila>span{font-weight:600}
+.gran{min-height:58px;border-radius:16px;background:var(--llum);color:var(--tinta);font:400 24px/1.1 var(--l);padding:8px 18px;box-shadow:0 5px 0 #0004;text-align:center;display:grid;place-items:center}
+.gran.b{background:var(--clar);font:800 17px/1.15 Rubik,sans-serif}.gran:active,.op:active{transform:translateY(4px);box-shadow:none}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.peu{display:flex;justify-content:space-between;gap:12px}.peu>*{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;font-weight:600}
+.dalt{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px 0;width:100%;max-width:560px;margin:0 auto}
+[data-f=menu] .dalt,[data-f=final] .dalt{display:none}
+.rod{width:46px;height:46px;border-radius:50%;background:var(--maof);display:grid;place-items:center;flex:none}.rod svg{width:22px;height:22px}
+.llums{display:grid;grid-template-columns:repeat(5,16px);gap:4px}.llums i{height:14px;border-radius:2px;background:var(--maof)}.llums .be{background:var(--llum)}.llums .mal{background:var(--tinta)}.llums .ara{background:var(--clar)}
+#punts{font:400 30px/1 var(--l);min-width:92px;text-align:right}
+.pistes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.pistes i{font:400 22px/1 var(--l);height:38px;border-radius:9px;display:grid;place-items:center;background:var(--maof);color:#fff6e6b0;position:relative;overflow:hidden}.pistes i.ara{background:var(--llum);color:var(--tinta)}.pistes i.fet{background:var(--tinta);color:#fbe6c890}
+.pista{min-height:78px;display:grid;align-content:center;justify-items:center;text-align:center;gap:3px;text-wrap:balance}.pista b{font:600 21px/1.2 Rubik,sans-serif}.pista b.so{font:400 25px/1.1 var(--l)}.pista small{font-size:15px}.pista .linia{width:min(260px,80%);margin-top:6px}
+.secret{background:var(--tinta);border-radius:12px;padding:8px 14px;text-align:center}.secret b{font-size:19px}.botons{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.botons button{min-height:48px;border-radius:12px;background:var(--maof);font-weight:600;padding:6px;line-height:1.15}.jut{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jut .gran{min-height:84px}.jut .si{background:var(--menta)}
+.ops{display:grid;gap:8px}.op{min-height:58px;border-radius:14px;background:var(--clar);color:var(--tinta);padding:7px 14px;text-align:left;display:flex;align-items:center;gap:12px;box-shadow:0 4px 0 #0004;line-height:1.15}
+.op b{display:block;font-size:17px;font-weight:800}.op span span{font-size:15px}.op:disabled{cursor:default}.op.be{background:var(--menta)}.op.mal{background:var(--tinta);color:var(--crema)}.op.fora{opacity:.4;box-shadow:none}
+kbd{flex:none;width:28px;height:28px;border-radius:7px;background:#2b151218;display:grid;place-items:center;font:800 15px Rubik,sans-serif}.tactil kbd{display:none}
+.linia{height:8px;border-radius:9px;background:var(--maof);overflow:hidden}.linia i{display:block;height:100%;background:var(--llum);transform-origin:left}
+.camp{width:100%;min-height:56px;border-radius:14px;border:0;background:var(--clar);color:var(--tinta);padding:0 16px;font-size:19px;font-weight:600;-webkit-user-select:text;user-select:text}.camp::placeholder{color:#7d5f55;font-weight:400}
+.res{display:flex;gap:14px;align-items:center}.res img{flex:none;width:104px;height:104px;border-radius:8px;background:var(--maof);box-shadow:0 5px 0 #0004}.res h2{font-size:25px;line-height:1.1;overflow-wrap:anywhere}.res p{margin-top:3px}.res a{display:inline-flex;min-height:36px;align-items:center;text-decoration:underline;font-weight:600}
+.mes{font:400 30px/1 var(--l);color:var(--llum)}.mes.no{color:var(--clar);font-size:24px}
+.eqs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.eqs button{min-height:92px;border-radius:20px;background:var(--c);color:var(--tinta);box-shadow:0 6px 0 #0005;font:400 25px/1.05 var(--l);touch-action:none}.eqs button:active{transform:translateY(5px);box-shadow:none}.eqs button:disabled{opacity:.35;box-shadow:none}.eqs small{display:block;font:800 17px/1.3 Rubik,sans-serif}.eqs kbd{display:inline-grid;margin-top:4px}.tactil .eqs kbd{display:none}
+.marca{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.marca span{background:var(--c);color:var(--tinta);border-radius:99px;padding:5px 13px;font-weight:800}
+.torn{background:var(--c);color:var(--tinta);border-radius:14px;padding:9px 14px;font:400 23px/1.1 var(--l);text-align:center}
+.nota{font:400 74px/.95 var(--l);color:var(--llum)}
+[data-f=final] #vis{flex:0 0 40dvh}[data-f=final] #cos{flex:1 1 0;min-height:0}
+.llista{flex:1 1 0;min-height:60px;overflow:auto;display:grid;gap:6px;align-content:start;padding:0;margin:0;list-style:none}.llista a{display:flex;gap:10px;align-items:center;background:var(--maof);border-radius:10px;padding:6px 10px 6px 6px;min-height:52px;line-height:1.2}.llista img{width:40px;height:40px;border-radius:5px;flex:none;background:var(--tinta)}.llista b{display:block}.llista em{margin-left:auto;font-style:normal;font-weight:800;padding-left:8px}
+#avis{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--tinta);color:var(--clar);padding:12px 18px;border-radius:14px;font-weight:600;z-index:9;width:max-content;max-width:90vw;text-align:center}#avis:empty{display:none}
+.vei{transform-box:fill-box}.f{animation:balla .9s ease-in-out infinite alternate}.dorm .ull{transform:scaleY(.2);transform-box:fill-box;transform-origin:center}
+@keyframes balla{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(4px) rotate(1.5deg)}}
+.pe,.pd{transform-box:fill-box;transition:transform .12s linear}.pe{transform-origin:left}.pd{transform-origin:right}.obert .pe,.obert .pd{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.apagat #balla{opacity:.25}.apagat .paret{fill:#3a1420}
+.tactil .escrivint #vis{flex:0 0 96px}
+@media (min-width:900px) and (min-height:481px),(max-height:480px) and (min-width:560px){
+#app{display:grid;grid-template-columns:1fr minmax(320px,46%);grid-template-rows:auto 1fr;column-gap:12px}
+#vis,[data-f=final] #vis{grid-column:1;grid-row:1/3;height:100%}.dalt{grid-column:2;grid-row:1;max-width:none;padding:14px 24px 0 8px}
+#cos{grid-column:2;grid-row:2;align-self:center;max-width:none;padding:12px 24px 12px 8px;max-height:100%}[data-f=menu] #cos,[data-f=final] #cos{grid-row:1/3;padding-left:16px}[data-f=final] #cos{height:100%;padding-top:24px}
+}
+@media (min-width:900px) and (min-height:481px){#cos{gap:16px;padding-right:40px}.dalt{padding-right:40px}h1{font-size:62px}.op{min-height:66px}.op b{font-size:20px}.pista b{font-size:27px}.pista b.so{font-size:34px}.pistes i{height:52px;font-size:30px}#punts{font-size:44px;min-width:140px}.res img{width:150px;height:150px}.res h2{font-size:34px}#vis{padding:0}.llums{grid-template-columns:repeat(10,20px)}.llums i{height:22px}.gran.b{font-size:18px}}
+@media (max-height:480px){#cos{gap:7px;padding-top:6px;padding-bottom:6px;overflow:auto}h1{font-size:28px}.op{min-height:46px;padding:4px 12px}.op b{font-size:16px}.op span span{font-size:14px}.ops{gap:5px;grid-template-columns:1fr 1fr}.pista{min-height:44px;gap:1px}.pista b{font-size:17px}.pista b.so{font-size:19px}.pistes i{height:28px;font-size:17px}.botons button{min-height:38px}.jut .gran{min-height:60px}.dalt{padding-top:6px}.gran{min-height:46px;font-size:20px}.seg button{min-height:34px;font-size:13px}.seg{gap:2px;padding:3px}.gran.b{font-size:14px}.eqs button{min-height:64px}.nota{font-size:44px}#intro{display:none}.peu>*{min-height:36px}.fila{gap:5px 10px}}
+@media (max-height:700px) and (max-width:559px){#intro{display:none}h1{font-size:34px}.op{min-height:52px}}
+@media (prefers-reduced-motion:reduce){.f{animation:none}}
+</style>
+</head>
+<body>
+<div id="app" data-f="menu"><div class="dalt"></div><div id="vis"></div><main id="cos"></main></div>
+<div id="avis" role="status"></div>
+<script src="cancons.js"></script><script src="nucli.js"></script><script src="dibuix.js"></script><script src="so.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), app = $('#app'), vis = $('#vis'), cos = $('#cos'), dalt = $('.dalt');
+const CLAU = 'canco-v1', GR = { ca: 'Català', es: 'Castellà', en: 'Anglès', cine: 'Cine i sèries' }, EP = { totes: 'Totes', velles: 'Fins 1999', mig: '2000 a 2014', noves: '2015 o més' };
+const EQ = [['Taronja', '#ffa52e', 'A'], ['Blau', '#8cc4ff', 'L'], ['Verd', '#7fd1ae', 'Z'], ['Blanc', '#fff6e6', 'M']];
+const COM = { sol: { text: 'Escriure-la', ops: 'Quatre opcions' }, colla: { host: 'Hi ha qui presenta', text: 'Escriure-la', ops: 'Quatre opcions' } };
+const D = Object.assign({ sentides: [], dies: {}, rec: {}, conf: {} }, (() => { try { return JSON.parse(localStorage.getItem(CLAU)); } catch (e) { return null; } })());
+const C = D.conf = Object.assign({ qui: 'sol', grups: ['ca', 'es', 'en', 'cine'], epoca: 'totes', sol: 'text', colla: 'host', eq: 2 }, D.conf);
+const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify(D)); } catch (e) {} };
+const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+const segons = n => n === 1 ? '1 segon' : `${n} segons`, nom = c => `<b>${h(c.t)}</b>${c.g === 'cine' ? '' : `<span>${h(c.a)}</span>`}`;
+let P = null, avisT, compte = null;
+const avis = t => { $('#avis').textContent = t; clearTimeout(avisT); if (t) avisT = setTimeout(() => $('#avis').textContent = '', 2600); };
+const seg = (a, o, v) => `<div class="seg">${Object.entries(o).map(([k, n]) => `<button data-a="${a}" data-v="${k}" aria-pressed="${Array.isArray(v) ? v.includes(k) : String(v) === k}">${n}</button>`).join('')}</div>`;
+
+function menu() {
+  So.atura(); clearInterval(compte); P = null; avis(''); app.className = ''; app.dataset.f = 'menu'; dalt.innerHTML = '';
+  const fet = D.dies[Canco.avui()], colla = C.qui === 'colla', r = D.rec[C.sol];
+  vis.innerHTML = Dibuix.facana([1, 1, -1, 1, 1, 1, -1, 1, 1, 1], [2211, 913, 0, 3527, 1764, 4015, 0, 1318, 2902, 356]);
+  cos.innerHTML = `<div><h1>Endevina la cançó</h1><p id="intro">Cinc pistes per cançó: la primera val 5 segons i l’última, només 1. ${colla ? 'Pica qui la sàpiga i, si falla, el torn passa a l’altre.' : 'Si falles, passes a la pista següent.'}</p></div>
+    <div class="fila"><span>Qui</span>${seg('qui', { sol: 'Jo sol', colla: 'En colla' }, C.qui)}
+    <span>Música</span>${seg('grup', GR, C.grups)}<span>Època</span>${seg('epoca', EP, C.epoca)}
+    ${colla ? `<span>Equips</span>${seg('eq', { 2: '2', 3: '3', 4: '4' }, C.eq)}` : ''}<span>Com</span>${seg('com', COM[C.qui], C[C.qui])}</div>
+    ${colla ? '<button class="gran" data-a="juga">Juguem</button>' : `<div class="dos"><button class="gran" data-a="juga">Juga</button><button class="gran b" data-a="avui">${fet ? `Avui has fet ${segons(fet.p)}` : 'Les deu d’avui, iguals per a tothom'}</button></div>`}
+    <div class="peu"><a href="../index.html">Tots els jocs</a><span style="text-decoration:none">${!colla && r ? `Rècord: ${segons(r)}` : ''}</span></div>`;
+}
+function comenca(o) {
+  So.obre(); const colla = C.qui === 'colla' && !o.dia;
+  P = Object.assign({ i: 0, p: 0, r: [], com: C[colla ? 'colla' : 'sol'], colla }, o);
+  if (colla) P.eq = EQ.slice(0, C.eq).map(([n, c, k]) => ({ n, c, k, p: 0 }));
+  ronda();
+}
+const ara = () => P.l[P.i], val = () => Canco.VALORS[P.d.k];
+const barra = () => { dalt.innerHTML = `<button class="rod" data-a="surt" aria-label="Surt">${X}</button><div class="llums">${P.l.map((_, i) => `<i class="${i < P.r.length ? P.r[i] ? 'be' : 'mal' : i === P.i ? 'ara' : ''}"></i>`).join('')}</div><div id="punts">${P.colla ? '' : P.p + ' s'}</div>`; };
+const marcador = () => `<div class="marca">${P.eq.map(e => `<span style="--c:${e.c}">${e.n} ${e.p}</span>`).join('')}</div>`;
+const persianes = p => { for (const c of ['.pe', '.pd']) { const e = vis.querySelector(c); if (e) e.style.transform = `scaleX(${1 - .84 * p})`; } };
+
+async function ronda() {
+  const meu = P, x = ara(); P.fase = 'carrega'; P.no = []; P.d = Canco.duel(P.colla ? P.eq.length : 1); clearInterval(compte);
+  app.className = ''; app.dataset.f = 'joc'; barra(); vis.innerHTML = Dibuix.escena(x.v); persianes(0);
+  cos.innerHTML = `<div class="pista"><b class="so">Cançó ${P.i + 1}</b><small>El veí busca el disc…</small></div>`;
+  try { await So.posa(x.c); } catch (e) {
+    if (P !== meu) return;
+    // Aquesta no hi és: en posem una altra del mateix grup i, si tampoc, és que no hi ha internet.
+    const alt = Canco.barreja(CANCONS.filter(c => c.g === x.c.g && !P.l.some(y => y.c.id === c.id)))[0];
+    x.c = alt; x.op = Canco.opcions(alt, CANCONS);
+    try { await So.posa(alt); } catch (e2) { if (P === meu) cos.innerHTML = '<div class="pista"><b class="so">No arriba la música</b><small>Les cançons necessiten internet. Mira la connexió i torna-ho a provar.</small></div><button class="gran" data-a="reintenta">Torna-ho a provar</button>'; return; }
+  }
+  if (P !== meu) return; if (P.l[P.i + 1]) So.carrega(P.l[P.i + 1].c).catch(() => {});
+  await new Promise(r => setTimeout(r, 500)); if (P === meu) pista();
+}
+// Comença la pista on som: si és de so, sona; si és de text, es llegeix.
+function pista() { P.fase = 'oberta'; persianes(P.d.k / 5); pinta(); sona(); }
+function sona() { const p = Canco.pista(ara().c, P.d.k); if (p.so) So.tros(p.so, () => {}); else So.atura(); }
+function capcal() {
+  const c = ara().c, k = P.d.k, p = Canco.pista(c, k), abans = [1, 3].filter(i => i < k).map(i => h(Canco.pista(c, i).text));
+  return `<div class="pistes">${Canco.VALORS.map((v, i) => `<i class="${i === k ? 'ara' : i < k ? 'fet' : ''}">${v}</i>`).join('')}</div>
+    <div class="pista">${p.so ? `<b class="so">${['Escolta bé', '', 'Un tros més llarg', '', 'L’última oportunitat'][k]}</b><div class="linia"><i id="part"></i></div>` : `${p.nota ? `<small>${p.nota}</small>` : ''}<b>${h(p.text)}</b>`}${abans.length ? `<small>${abans.join('. ')}</small>` : ''}</div>`;
+}
+const secret = () => P.com === 'host' ? `<div class="secret"><small>Només per al presentador</small><br><b>${h(ara().c.t)}</b>${ara().c.g === 'cine' ? '' : `, ${h(ara().c.a)}`}</div>` : '';
+const opcions = () => `<div class="ops">${ara().op.map((c, i) => `<button class="op ${P.no.includes(c.id) ? 'fora' : ''}" data-a="tria" data-v="${c.id}" ${P.no.includes(c.id) ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${nom(c)}</span></button>`).join('')}</div>`;
+const escriu = () => `<input class="camp" placeholder="${ara().c.g === 'cine' ? 'Pel·lícula o sèrie' : 'Títol o artista'}" aria-label="Escriu la cançó" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="ops" id="sug"></div>`;
+const botons = () => `<div class="botons">${Canco.pista(ara().c, P.d.k).so ? '<button data-a="repeteix">Torna-la a sentir</button>' : ''}<button data-a="passa">${P.d.k < 4 ? `Pista de ${segons(val() - 1)}` : P.colla ? 'No la sap ningú' : 'No la sé'}</button></div>`;
+function pinta() {
+  if (!P.colla) { cos.innerHTML = capcal() + (P.com === 'ops' ? opcions() : escriu()) + botons(); if (P.com === 'text' && !Aparell.tactil) $('.camp').focus(); return; }
+  cos.innerHTML = secret() + capcal() + `<div class="eqs">${P.eq.map((e, i) => `<button data-a="pica" data-v="${i}" style="--c:${e.c}" ${P.d.fora.includes(i) ? 'disabled' : ''}>${e.n}<small>${segons(e.p)}</small><kbd>${e.k}</kbd></button>`).join('')}</div>` + botons();
+}
+// Té el torn un equip: respon ell sol, amb compte enrere.
+function torn() {
+  P.fase = 'torn'; So.atura(); const e = P.eq[P.d.torn], cedit = P.d.fora.length > 0;
+  cos.innerHTML = secret() + capcal() + `<div class="torn" style="--c:${e.c}">${cedit ? `Ara tu, ${e.n.toLowerCase()}!` : `${e.n}, quina és?`}</div><div class="linia"><i id="temps"></i></div>${P.com === 'ops' ? opcions() : P.com === 'text' ? escriu() : '<div class="jut"><button class="gran si" data-a="jutja" data-v="1">L’ha dita</button><button class="gran b" data-a="jutja" data-v="">Ha fallat</button></div>'}`;
+  if (P.com === 'text') $('.camp').focus();
+  const tot = P.com === 'text' ? 20000 : 10000; let q = tot, ult = performance.now(); clearInterval(compte);
+  compte = setInterval(() => { const n = performance.now(); if (!document.hidden) q -= n - ult; ult = n; const l = $('#temps'); if (l) l.style.transform = `scaleX(${Math.max(0, q / tot)})`; if (q <= 0) { if (P.com === 'host') clearInterval(compte); else falla(null); } }, 60);
+}
+function pica(i) { if (P.fase !== 'oberta' || !Canco.pica(P.d, i)) return; So.efecte('pica'); torn(); }
+function falla(id) {
+  clearInterval(compte); if (id) P.no.push(id); So.atura(); So.efecte('mal');
+  if (!P.colla) { P.d.torn = 0; avis(P.d.k < 4 ? 'No és aquesta. Pista nova' : ''); }
+  const k = P.d.k; Canco.falla(P.d);
+  if (P.d.fi || (P.com === 'ops' && P.no.length >= 3)) return resol(false);
+  if (P.d.k !== k) { P.fase = 'espera'; const meu = P; return void setTimeout(() => { if (P === meu) pista(); }, 450); }
+  if (P.d.torn != null) torn(); else { P.fase = 'oberta'; pinta(); }
+}
+function tria(id) { if (P.fase !== (P.colla ? 'torn' : 'oberta')) return; id === ara().c.id ? resol(true) : falla(id); }
+function passa() { if (P.fase !== 'oberta') return; Canco.seguent(P.d); if (P.d.fi) resol(false); else pista(); }
+function resol(ok) {
+  clearInterval(compte); P.fase = 'res'; const x = ara(), c = x.c, v = ok ? val() : 0, e = ok && P.colla ? P.eq[P.d.torn] : null;
+  P.r.push(v); if (e) e.p += v; else P.p += v; if (!P.dia) D.sentides = [...D.sentides.filter(i => i !== c.id), c.id].slice(-260); desa(); avis('');
+  barra(); app.className = 'obert' + (ok ? '' : ' apagat'); persianes(1); So.sencera(); So.efecte(ok ? 'be' : 'mal');
+  cos.innerHTML = `<p class="mes ${ok ? '' : 'no'}">${ok ? `${segons(v)}${e ? ` per al ${e.n.toLowerCase()}` : ''}!` : 'S’ha escapat. Era aquesta'}</p>
+    <div class="res"><img src="${c.i}" alt="" onerror="this.style.visibility='hidden'"><div><h2>${h(c.t)}</h2><p>${h(c.a)}, ${c.y}</p><a href="${c.e}" target="_blank" rel="noopener">Sencera a Apple Music</a></div></div>${P.colla ? marcador() : ''}
+    <button class="gran" data-a="seguent">${P.l[P.i + 1] ? 'Següent cançó' : 'Com ha anat?'}</button>`;
+}
+function final() {
+  So.atura(); app.className = ''; app.dataset.f = 'final'; dalt.innerHTML = ''; const enc = P.r.filter(Boolean).length; let cap;
+  if (P.colla) { const m = Math.max(...P.eq.map(e => e.p)), g = P.eq.filter(e => e.p === m); cap = `<h2>${g.length > 1 ? `Empat entre ${g.map(e => e.n.toLowerCase()).join(' i ')}` : `Guanya l’equip ${g[0].n.toLowerCase()}`}</h2>${marcador()}`; }
+  else { const nou = !P.dia && P.p > (D.rec[P.com] || 0); if (nou) D.rec[P.com] = P.p; if (P.dia && !D.dies[P.dia]) D.dies = { [P.dia]: { p: P.p, r: P.r } }; desa();
+    cap = `<div><p class="nota">${segons(P.p)}</p><p><b>${Canco.rang(P.p)}</b>. Has encertat ${enc} de ${P.l.length}.${nou ? ' Rècord nou!' : ''}</p></div>`; }
+  vis.innerHTML = Dibuix.facana(P.r.map(x => x ? 1 : 0), P.l.map(x => x.v));
+  cos.innerHTML = `${cap}<ul class="llista">${P.l.map((x, i) => `<li><a href="${x.c.e}" target="_blank" rel="noopener"><img src="${x.c.i.replace('400x400', '100x100')}" alt=""><span><b>${h(x.c.t)}</b>${h(x.c.a)}</span><em>${P.r[i]}</em></a></li>`).join('')}</ul>
+    <div class="dos">${P.dia ? '<button class="gran" data-a="passa-ho">Passa-ho als amics</button>' : '<button class="gran" data-a="juga">Una altra</button>'}<button class="gran b" data-a="menu">Menú</button></div>`;
+}
+async function comparteix() {
+  const t = `Endevina la cançó d’avui: ${segons(P.p)} de 50\n${P.r.map(x => x ? x + '\ufe0f\u20e3' : '⬛').join('')}\n${location.href.split(/[?#]/)[0]}`;
+  try { if (navigator.share && Aparell.tactil) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); avis('Copiat. Enganxa-ho on vulguis'); } } catch (e) { if (e.name !== 'AbortError') avis('No s’ha pogut compartir'); }
+}
+const tria1 = k => v => { C[k] = v; desa(); menu(); };
+const FES = {
+  qui: tria1('qui'), epoca: tria1('epoca'), com: v => tria1(C.qui)(v), eq: v => tria1('eq')(+v),
+  grup: v => { const g = C.grups.includes(v) ? C.grups.filter(x => x !== v) : [...C.grups, v]; if (!g.length) return avis('Deixa’n almenys una'); C.grups = Object.keys(GR).filter(x => g.includes(x)); desa(); menu(); },
+  juga: () => { if (Canco.filtra(CANCONS, C.grups, C.epoca).length < 10) return avis('N’hi ha massa poques. Tria més música o una altra època'); comenca({ l: Canco.partida(CANCONS, { grups: C.grups, epoca: C.epoca, sentides: D.sentides }) }); },
+  avui: () => { const dia = Canco.avui(), l = Canco.delDia(CANCONS, dia), f = D.dies[dia]; if (f) { P = { l, r: f.r, p: f.p, dia, com: 'ops' }; return final(); } comenca({ l, dia, com: 'ops' }); },
+  tria: v => tria(+v), pica: v => pica(+v), jutja: v => { if (P.fase === 'torn') v ? resol(true) : falla(null); }, passa, repeteix: () => { if (P.fase === 'oberta') sona(); }, reintenta: () => ronda(),
+  seguent: () => { if (P.fase !== 'res') return; So.atura(); if (++P.i < P.l.length) ronda(); else final(); }, surt: menu, menu, 'passa-ho': comparteix,
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && b.dataset.a !== 'pica') FES[b.dataset.a](b.dataset.v); });
+document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-a=pica]'); if (b && !b.disabled) { e.preventDefault(); FES.pica(b.dataset.v); } });
+document.addEventListener('input', e => { if (e.target.matches('.camp')) $('#sug').innerHTML = Canco.cerca(CANCONS.filter(c => (c.g === 'cine') === (ara().c.g === 'cine') && !P.no.includes(c.id)), e.target.value).map(c => `<button class="op" data-a="tria" data-v="${c.id}"><span>${nom(c)}</span></button>`).join(''); });
+document.addEventListener('focusin', e => app.classList.toggle('escrivint', e.target.matches('.camp')));
+document.addEventListener('focusout', () => app.classList.remove('escrivint'));
+document.addEventListener('mousedown', e => { if (e.target.closest('#sug')) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !P) return;
+  if (e.key === 'Escape') return menu();
+  if (e.target.matches('.camp')) { if (e.key === 'Enter') { const b = $('#sug .op'); if (b) b.click(); } return; }
+  if (P.fase === 'res' && (e.key === 'Enter' || e.key === ' ')) { if (e.target.matches('a')) return; e.preventDefault(); return FES.seguent(); }
+  if (/^[1-4]$/.test(e.key)) { const b = document.querySelectorAll('.op')[e.key - 1]; if (b) b.click(); return; }
+  if (P.colla && P.fase === 'oberta') { const i = P.eq.findIndex(q => q.k === e.key.toUpperCase()); if (i >= 0) pica(i); }
+});
+document.addEventListener('visibilitychange', () => So.pausa(document.hidden));
+// Els testos salten amb cada franja de la música; el veí, amb els greus.
+(function balla() {
+  requestAnimationFrame(balla); if (app.dataset.f !== 'joc') return; const b = So.bandes(7), g = (b[0] + b[1]) / 2, l = $('#part');
+  if (l) l.style.transform = `scaleX(${1 - So.part})`;
+  vis.querySelectorAll('.mata').forEach((m, i) => m.setAttribute('transform', `translate(0 -14) scale(1 ${(.45 + b[i] * 1.15).toFixed(2)}) translate(0 14)`));
+  const v = $('#balla'); if (v) v.setAttribute('transform', `translate(200 ${(318 - g * 14).toFixed(1)}) rotate(${(Math.sin(So.temps * 5) * g * 5).toFixed(1)})`);
+})();
+addEventListener('pageshow', e => { if (e.persisted) menu(); });
+menu();
+}
+</script>
+</body>
+</html>
