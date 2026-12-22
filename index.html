@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#10131c">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icona-192.png"><link rel="apple-touch-icon" href="icones/icona-180.png">
 <script src="comu.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Limelight&family=Alfa+Slab+One&family=Bungee&family=Caveat:wght@700&family=Lilita+One&family=Rubik:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Grenze+Gotisch:wght@600&family=Alfa+Slab+One&family=Bungee&family=Caveat:wght@700&family=Lilita+One&family=Rubik:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -24,7 +24,7 @@ div{position:relative;background:var(--f);padding:14px clamp(16px,2.4vw,36px) 18
 h2{margin:0 0 6px;font:var(--l);line-height:1}
 p{margin:0 0 6px;max-width:34ch}
 small{font-size:15px;font-weight:600}
-#misteri{--f:#15122b;--t:#f5c451;--l:400 clamp(30px,3vw,46px) Limelight,serif}#misteri p,#misteri small{color:#f4eedd}
+#fosques{--f:#0d0c10;--t:#efe4cc;--l:600 clamp(38px,3.7vw,60px)/.9 'Grenze Gotisch',serif}#fosques p,#fosques small{color:#f4eedd}
 #atrapam{--f:#9bdcf0;--t:#2b1a2e;--l:400 clamp(26px,3.1vw,46px) Bungee,system-ui,sans-serif}
 #eco{--f:#1b2030;--t:#e9ecf5;--l:800 clamp(34px,4vw,56px) system-ui,sans-serif}
 #boto{--f:#ffd23f;--t:#1d1a2b;--l:400 clamp(27px,3.4vw,52px) 'Lilita One',system-ui,sans-serif}
@@ -34,25 +34,19 @@ small{font-size:15px;font-weight:600}
 #talp{--f:#ff8f6b;--t:#2a1220;--l:800 clamp(30px,3.6vw,52px) Rubik,system-ui,sans-serif}
 @media (max-width:1000px) and (min-width:601px) and (min-height:481px){body{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(300px,1fr)}}
 @media (max-width:600px) and (orientation:portrait){
-body{grid-template-columns:1fr;grid-auto-rows:minmax(172px,1fr)}h2{font-size:32px}#misteri{grid-column:auto;flex-direction:column;min-height:270px}#misteri svg{flex:1 1 0;width:100%;height:0}#misteri div{align-self:stretch;flex:none}#misteri h2{font-size:36px}#atrapam h2{font-size:27px}#foto h2{font-size:44px}#normes h2{font-size:25px}
+body{grid-template-columns:1fr;grid-auto-rows:minmax(172px,1fr)}h2{font-size:32px}#fosques{grid-column:auto;flex-direction:column;min-height:270px}#fosques svg{flex:1 1 0;width:100%;height:0}#fosques div{align-self:stretch;flex:none}#fosques h2{font-size:46px}#atrapam h2{font-size:27px}#foto h2{font-size:44px}#normes h2{font-size:25px}
 a{flex-direction:row;align-items:stretch}a:nth-of-type(odd){flex-direction:row-reverse}
 svg{flex:0 0 42%;width:42%;height:100%}div{flex:1;align-self:center;padding:16px;background:none}p{font-size:16px}
-#misteri{padding-top:env(safe-area-inset-top);flex-direction:column}}
+#fosques{padding-top:env(safe-area-inset-top);flex-direction:column}}
 @media (max-height:480px) and (min-width:481px){body{grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(270px,1fr)}div{padding-top:10px;padding-bottom:10px}p,small{font-size:15px}}
 @media (prefers-reduced-motion:reduce){svg{transition:none}}
 </style>
 </head>
 <body>
 <h1>Sala de jocs</h1>
-<a id="misteri" href="misteri/index.html">
-  <svg viewBox="0 60 600 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <circle cx="500" cy="112" r="30" fill="#f7e7b4"/><g fill="#fff"><circle cx="60" cy="96" r="2"/><circle cx="130" cy="130" r="2"/><circle cx="430" cy="84" r="2"/><circle cx="560" cy="170" r="2"/></g><path d="M-400 300v-44q300-40 600-20t800 0v64z" fill="#0d0a1d"/>
-    <path d="M170 270V150l130-66 130 66v120z" fill="#2f2759"/><path d="M152 156L300 80l148 76-8 13L300 98 160 169z" fill="#0d0a1d"/>
-    <g fill="#f5c451"><rect x="192" y="160" width="60" height="50" rx="4"/><rect x="348" y="160" width="60" height="50" rx="4"/></g><rect x="270" y="136" width="60" height="50" rx="4" fill="#e2434b"/><path d="M284 186q-6-36 16-40 22 4 16 40z" fill="#15122b"/>
-    <g><path d="M204 210q2-14 18-14t18 14z" fill="#e85d4a"/><circle cx="222" cy="172" r="7" fill="#e9e6df"/><ellipse cx="222" cy="186" rx="12" ry="13" fill="#f0c29a"/><path d="M210 184q0-13 12-13t12 13q-4-7-12-7t-12 7z" fill="#e9e6df"/><path d="M360 210q2-14 18-14t18 14z" fill="#6a4fc4"/><ellipse cx="378" cy="188" rx="12" ry="13" fill="#d99a6c"/><path d="M360 180q18 6 36 0v4q-18 6-36 0zM367 179v-13q11-4 22 0v13z" fill="#15122b"/></g><g fill="#15122b"><circle cx="217" cy="187" r="2"/><circle cx="227" cy="187" r="2"/><circle cx="373" cy="189" r="2"/><circle cx="383" cy="189" r="2"/></g>
-    <path d="M280 270v-50q20-16 40 0v50z" fill="#0d0a1d"/>
-  </svg>
-  <div><h2>El misteri del dia</h2><p>Quatre sospitosos, deu preguntes i un de sol que menteix.</p><small data-j="misteri"></small></div>
+<a id="fosques" href="fosques/index.html">
+  <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="velg"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="vel"><rect width="400" height="300" fill="#fff" opacity="0.045"/><circle class="" cx="92" cy="92" r="87" fill="url(#velg)"/><circle class="" cx="290" cy="215" r="89.89999999999999" fill="url(#velg)"/><circle class="" cx="210" cy="150" r="87" fill="url(#velg)"/><circle class="" cx="356" cy="80" r="78.3" fill="url(#velg)"/><circle class="" cx="180" cy="235" r="87" fill="url(#velg)"/></mask></defs><rect width="400" height="300" fill="#0d0c10"/><g mask="url(#vel)"><rect x="0" y="0" width="400" height="300" fill="#26232c" /><rect x="0" y="200" width="400" height="100" fill="#0d0c10" /><path d="M0 130H120L135 170 128 210 150 260 140 300H0Z" fill="#4d4855" /><path d="M62 130V84L92 60 122 84V130Z" fill="#8b8390" /><rect x="82" y="88" width="20" height="22" fill="#ffd98a" /><path d="M92 88v22M82 99h20" fill="none" stroke="#0d0c10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><path d="M102 90L300 180 300 240 102 108Z" fill="#ffd98a" opacity=".28"/><path d="M330 200l12-116h28l12 116Z" fill="#4d4855" /><rect x="338" y="66" width="36" height="18" fill="#0d0c10" /><path d="M334 66L356 48 378 66Z" fill="#d1122b" /><path d="M344 60l24 30M368 60l-24 30" fill="none" stroke="#efe4cc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><g transform="rotate(-14 250 220)"><path d="M170 214H320L300 250H190Z" fill="#d1122b" /><rect x="205" y="190" width="74" height="24" fill="#efe4cc" /><circle cx="214" cy="202" r="4" fill="#0d0c10" /><circle cx="232" cy="202" r="4" fill="#0d0c10" /><circle cx="250" cy="202" r="4" fill="#0d0c10" /><circle cx="268" cy="202" r="4" fill="#0d0c10" /><rect x="236" y="160" width="16" height="30" fill="#8b8390" /></g><path d="M0 262q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#8b8390" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><path d="M140 262l22-40 16 26 14-14 12 32Z" fill="#4d4855" /></g></svg>
+  <div><h2>A les fosques</h2><p>Històries fosques i estranyes. Pregunta fins a saber què va passar.</p><small data-j="fosques"></small></div>
 </a>
 <a id="atrapam" href="atrapam/index.html">
   <svg viewBox="0 78 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -127,8 +121,8 @@ function pinta() {
   posa('atrapam', a ? `Avui: ${(Math.round(a.t / .6) / 100).toFixed(2).replace('.', ',')} s` : t ? 'Mig minut, amb un dit' : 'Mig minut, amb l’espai');
   const f = llegeix('foto-final-v1'), fn = Object.keys(f.passats || {}).length, fd = (f.dies || {})[Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5)];
   posa('foto', fd && fd.fet ? `Foto d’avui: clavada en ${fd.n}` : fn ? `${fn} de 36 nivells, i una foto cada dia` : '36 nivells, i una foto cada dia');
-  const m = (llegeix('misteri-v1').dies || {})[Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5)];
-  posa('misteri', m ? m.be ? `Cas d’avui resolt amb ${m.n} ${m.n === 1 ? 'pregunta' : 'preguntes'}` : 'El cas d’avui se t’ha escapat' : 'Un cas nou cada dia');
+  const q = Object.keys(llegeix('fosques-v1').fet || {}).length;
+  posa('fosques', (q ? `${q} de 12 històries` : '12 històries') + ', sol o en colla');
   posa('normes', t ? '2 jugadors, un sol mòbil. O contra el robot' : '2 jugadors, un sol teclat. O contra el robot');
   posa('eco', (e ? `${e} de 24 nivells` : '24 nivells') + (t ? ', amb el mòbil ajagut' : ', amb teclat'));
   posa('boto', (b ? `${b} de 30 nivells` : '30 nivells') + (t ? ', tocant la pantalla' : ', amb l’espai'));
