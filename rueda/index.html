@@ -11,9 +11,9 @@
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icones/icona-192.png"><link rel="apple-touch-icon" href="../icones/icona-180.png">
 <script src="../comu.js"></script>
 <style>
-:root{color-scheme:light;--rosa:#ff9ec4;--tinta:#3b0a2a;--crema:#fff6e6;--verm:#d9252f;--verd:#0b7a6e;--ambre:#ffb400;--l:'Bagel Fat One',system-ui,sans-serif}
+:root{color-scheme:light;--fons:#ffe3b0;--tinta:#3b0a2a;--crema:#fffaf0;--verm:#d9252f;--verd:#0b7a6e;--ambre:#ffb400;--l:'Bagel Fat One',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden}
-body{background:var(--rosa);color:var(--tinta);font:16px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:background .4s}
+body{background:var(--fons);color:var(--tinta);font:16px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:background .4s}
 body.pressa{background:#ff6b5e}
 button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:4px solid var(--tinta);outline-offset:3px}
@@ -29,7 +29,7 @@ h1,h2{font:400 40px/1 var(--l);margin:0}h2{margin-bottom:8px}p{margin:0}
 [data-f=llista] #cos,[data-f=res] #cos,[data-f=final] #cos{height:100%;flex:1 1 0;min-height:0}
 [data-f=joc] #roda{display:none}[data-f=joc] #dial{display:block}
 [data-f=joc] #vis{flex:0 0 32dvh;padding-top:8px}[data-f=joc] #cos{flex:1 1 0;min-height:0}
-.seg{display:flex;gap:6px;background:#ffffff59;border-radius:14px;padding:5px}
+.seg{display:flex;gap:6px;background:#3b0a2a1c;border-radius:14px;padding:5px}
 .seg button{flex:1;min-height:42px;border-radius:10px;font-weight:600}.seg button[aria-pressed=true]{background:var(--tinta);color:var(--crema)}
 .fila{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}.fila>span{font-weight:600}
 .gran{min-height:58px;border-radius:16px;background:var(--tinta);color:var(--crema);font:400 24px/1.1 var(--l);padding:8px 18px;box-shadow:0 5px 0 #0003}
@@ -45,18 +45,18 @@ ol,ul{list-style:none;margin:0;padding:0}
 .mots button{width:100%;height:100%;background:var(--crema);border-radius:12px;padding:4px 14px;display:flex;align-items:center;gap:10px;text-align:left;font-weight:800;font-size:18px;line-height:1.15}
 .mots small{margin-left:auto;font-weight:400;font-size:14px;text-align:right;opacity:.8}
 .mots .nou{animation:gira .35s}@keyframes gira{from{transform:rotateX(90deg)}}
-.mots .no{background:#ffffff66}.mots .no b{text-decoration:line-through;font-weight:600}.mots svg{flex:none;width:22px;height:22px}
+.mots .no{background:#3b0a2a14}.mots .no b{text-decoration:line-through;font-weight:600}.mots svg{flex:none;width:22px;height:22px}
 .dalt{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.rod{width:48px;height:48px;border-radius:50%;background:#ffffff59;display:grid;place-items:center;flex:none}.rod svg{width:24px;height:24px}.rod:disabled{opacity:.35}
+.rod{width:48px;height:48px;border-radius:50%;background:#3b0a2a1c;display:grid;place-items:center;flex:none}.rod svg{width:24px;height:24px}.rod:disabled{opacity:.35}
 .pro{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;background:var(--crema);border-radius:99px;padding:6px 16px;font-weight:800;min-height:44px}.pro b{font:800 26px/1 Rubik,sans-serif;color:var(--verm)}
 #carta{flex:1 1 0;min-height:90px;background:var(--crema);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 16px;box-shadow:0 6px 0 #0002;overflow:hidden}
 #carta small{font-size:16px;font-weight:600;opacity:.8}#mot{font:400 64px/1.02 var(--l);width:100%}
 .surtbe{animation:sbe .16s forwards}.surtpas{animation:spa .16s forwards}.surttrampa{animation:str .16s forwards}.entra{animation:ent .18s}
 @keyframes sbe{to{transform:translateX(70%) rotate(8deg);opacity:0}}@keyframes spa{to{transform:translateX(-70%) rotate(-8deg);opacity:0}}@keyframes str{to{transform:translateY(60%);opacity:0}}@keyframes ent{from{transform:scale(.8);opacity:0}}
 .accio{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.accio button{min-height:74px;border-radius:18px;font:400 24px/1.05 var(--l);box-shadow:0 5px 0 #0003;padding:6px}
-.accio .pas{background:var(--ambre)}.accio .be{background:var(--verd);color:var(--crema)}.accio .tr{grid-column:1/-1;min-height:46px;font:600 16px/1.2 Rubik,sans-serif;background:#ffffff59;box-shadow:none}
+.accio .pas{background:var(--ambre)}.accio .be{background:var(--verd);color:var(--crema)}.accio .tr{grid-column:1/-1;min-height:46px;font:600 16px/1.2 Rubik,sans-serif;background:#3b0a2a1c;box-shadow:none}
 kbd{font:600 14px Rubik,sans-serif;opacity:.85;display:block;margin-top:4px}.tactil kbd{display:none}
-#pausa{position:fixed;inset:0;background:var(--rosa);display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;z-index:5}#pausa[hidden]{display:none}
+#pausa{position:fixed;inset:0;background:var(--fons);display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;z-index:5}#pausa[hidden]{display:none}
 .nota{font:400 84px/.9 var(--l)}.taula{display:grid;gap:8px;align-content:center;flex:1 1 0}
 .taula li{display:flex;align-items:center;gap:12px;background:var(--crema);border-radius:16px;padding:10px 16px;font-size:18px}.taula li b{margin-left:auto;font:400 34px/1 var(--l)}.taula li:first-child{background:var(--ambre)}
 @media (max-height:600px) and (orientation:portrait){h1{font-size:32px}#cos{gap:8px}}
@@ -105,7 +105,7 @@ function pintaRoda() {
   const L = Rueda.LLETRES[d.dif]; let s = '';
   for (let i = 0; i < 12; i++) { const a = i * 30 - 15; s += `<path d="M100 100L${pol(86, a)}A86 86 0 0 1 ${pol(86, a + 30)}Z" fill="${COL[[0, 3, 1, 2][i % 4]]}"/><text x="100" y="37" transform="rotate(${i * 30} 100 100)" text-anchor="middle" font-family="Rubik,system-ui" font-weight="800" font-size="22" fill="${i % 2 ? '#3b0a2a' : '#fff6e6'}">${L[i]}</text>`; }
   let p = ''; for (let i = 0; i < 24; i++) { const [x, y] = pol(91.5, i * 15 + 7.5).split(' '); p += `<circle cx="${x}" cy="${y}" r="2.1"/>`; }
-  $('#roda').innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="103" r="97" fill="#0002"/><g id="disc"><circle cx="100" cy="100" r="97" fill="#3b0a2a"/>${s}<g fill="#ffb400">${p}</g><circle cx="100" cy="100" r="22" fill="#3b0a2a"/><circle cx="100" cy="100" r="15" fill="#ff9ec4"/></g><g id="busca"><path d="M88 -3h24l-12 22z" fill="#fff6e6" stroke="#3b0a2a" stroke-width="4" stroke-linejoin="round"/></g></svg>`;
+  $('#roda').innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="103" r="97" fill="#0002"/><g id="disc"><circle cx="100" cy="100" r="97" fill="#3b0a2a"/>${s}<g fill="#ffb400">${p}</g><circle cx="100" cy="100" r="22" fill="#3b0a2a"/><circle cx="100" cy="100" r="15" fill="#ffe3b0"/></g><g id="busca"><path d="M88 -3h24l-12 22z" fill="#fff6e6" stroke="#3b0a2a" stroke-width="4" stroke-linejoin="round"/></g></svg>`;
   posaRoda();
 }
 const mod = (a, b) => ((a % b) + b) % b;
