@@ -293,7 +293,7 @@ function victoria() {
   desat.millor[n] = m === undefined ? e : Math.min(m, e); guarda();
   const ultim = n === NIVELLS.length - 1;
   capa(`<h1>${ultim ? 'Has acabat el joc' : 'Nivell superat'}</h1><p>Ecos fets servir: ${e}. Millor marca: ${desat.millor[n]}.</p>
-  <div>${ultim ? '' : `<button data-n="${n + 1}">Següent</button> `}<button data-n="${n}">Repeteix</button> <button data-menu>Nivells</button></div>`);
+  <div class="fila">${ultim ? '' : `<button data-n="${n + 1}">Següent</button> `}<button data-n="${n}">Repeteix</button> <button data-menu>Nivells</button></div>`);
 }
 $('#capa').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
