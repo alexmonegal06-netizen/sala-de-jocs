@@ -1,7 +1,8 @@
 // Atrapa'm: física, circuit del dia, robots i codi dels reptes. Sense pantalla; 60 tics per segon.
 // Tot ha de donar exactament el mateix a tots els aparells: només sumes, restes, productes i comparacions (res de Math.sin).
 // Si canvia la física o el generador, puja VERSIO: els enllaços antics ja no quadrarien.
-const VERSIO = 1, W = 26, H = 34, CORRE = 6, ACC = .15, GRAV = .62, SALT = 11.5, SALT2 = 10, MOLLA = 16.5, TOPALL = 10800;
+const M = typeof MONS === 'undefined' ? require('./mons.js') : MONS;
+const VERSIO = 2, W = 26, H = 34, CORRE = 6, ACC = .15, GRAV = .62, SALT = 11.5, SALT2 = 10, MOLLA = 16.5, TOPALL = 10800;
 
 // ---------- Circuit ----------
 function atzar(llavor) { let l = llavor | 0; return () => { l = (l + 0x6D2B79F5) | 0; let t = Math.imul(l ^ l >>> 15, 1 | l); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -16,16 +17,25 @@ const TEMES = [
   { nom: 'Vent de cua', text: 'El vent t’empeny: corres més de pressa.', corre: 7, hora: 0 },
   { nom: 'Ciutat trencada', text: 'Forats i més forats. No badis.', mes: ['salts', 'salts', 'graons'] },
 ];
-const temaDe = dia => TEMES[dia * 3 % TEMES.length];
+// Cada dia toca un món diferent; quan torna un món, porta una altra variant.
+const ORDRE = ['selva', 'terrats', 'mar', 'espai', 'esqui'], monDe = dia => ORDRE[dia % ORDRE.length];
+const DUR = [0, 1, 2, 1, 0, 2, 1], NIVELLS = ['Suau', 'Mogut', 'Salvatge'], durDe = dia => DUR[dia % 7];   // dos dies de cada set són complicats de veritat
+const temaDe = dia => { const m = monDe(dia), l = m === 'terrats' ? TEMES : M[m].temes; return l[Math.floor(dia / ORDRE.length) % l.length]; };
 // terrats [x, ample, dalt] · passeres [x, ample, dalt] (només s'hi cau de dalt) · punxes [x, ample, base] · impulsos [x, y] · molles [x, y] · coloms [x, dalt, baix, període, fase]
 function circuit(dia) {
   const r = atzar(Math.imul(dia, 7919) + VERSIO), ent = (a, b) => a + Math.floor(r() * (b - a + 1));
-  const tema = temaDe(dia), c = { dia, tema, grav: tema.grav || GRAV, corre: tema.corre || CORRE, nsalts: tema.salts || 2, terrats: [], passeres: [], punxes: [], impulsos: [], molles: [], coloms: [], fi: 0 };
+  const tema = temaDe(dia), mon = monDe(dia);
+  if (mon !== 'terrats') {
+    const c = { dia, tema, mon, dur: durDe(dia), fi: 0 }; let bossa = [];
+    const tria = T => { if (!bossa.length) { bossa = [...Object.keys(T), ...(tema.mes || [])]; for (let k = bossa.length; --k > 0;) { const j = ent(0, k); [bossa[k], bossa[j]] = [bossa[j], bossa[k]]; } } return bossa.pop(); };
+    M[mon].genera(c, ent, r, tria); return c;
+  }
+  const dur = durDe(dia), c = { dia, tema, mon, dur, grav: tema.grav || GRAV, corre: tema.corre || CORRE, nsalts: tema.salts || 2, terrats: [], passeres: [], punxes: [], impulsos: [], molles: [], coloms: [], fi: 0 };
   let x = 0, y = 0;
   const terrat = (ample, ny = y) => { y = Math.max(-360, Math.min(160, ny)); c.terrats.push([x, ample, y]); const x0 = x; x += ample; return x0; };
   const puja = (a, b) => { const d = ent(a, b); return y - d < -340 ? y + d : y + d > 150 ? y - d : r() < .5 ? y - d : y + d; };
   const TROSSOS = {
-    salts() { for (let k = ent(3, 4); k--;) { x += ent(100, 185); terrat(ent(170, 320), puja(0, 70)); } },
+    salts() { for (let k = ent(3, 4); k--;) { x += ent(100, 175 + dur * 20); terrat(ent(170, 320), puja(0, 70)); } },
     antenes(f) { x += ent(90, 130); const n = ent(2, 3), x0 = terrat(260 + n * 300, puja(0, 40)); for (let k = 0; k < n; k++) c.punxes.push([x0 + 260 + k * 300 + ent(-30, 30), 30 * ent(1, f > .4 ? 4 : 2), y]); },
     graons() { for (let k = ent(2, 3); k--;) terrat(ent(150, 240), y < -240 ? y + 90 : y - ent(55, 100)); x += ent(90, 140); terrat(ent(240, 320), y + ent(60, 150)); },
     drecera(f) { x += ent(90, 130); const n = ent(3, 4), a = 230, x0 = terrat(300 + n * a, y + ent(0, 60)); for (let k = 0; k < n; k++) { c.passeres.push([x0 + 200 + k * a, 120, y - 135 - (k % 2) * 25]); if (k) c.punxes.push([x0 + 215 + k * a, f > .5 ? 90 : 60, y]); } c.impulsos.push([x0 + 235 + (n - 1) * a, y - 135 - ((n - 1) % 2) * 25]); },
@@ -37,21 +47,23 @@ function circuit(dia) {
   terrat(620, 0);
   while (x < 10200) {
     if (!bossa.length) { bossa = noms.slice(); for (let k = bossa.length; --k > 0;) { const j = ent(0, k); [bossa[k], bossa[j]] = [bossa[j], bossa[k]]; } }
-    TROSSOS[bossa.pop()](x / 10200);
+    TROSSOS[bossa.pop()](Math.min(1, x / 10200 * .7 + dur * .2));
   }
-  x += 110; terrat(900, y + (y < 100 ? 30 : -30)); c.fi = x - 520;
+  x += 110; terrat(900, y + (y < 100 ? 30 : -30)); c.fi = x - 520; c.yFi = y;
   return c;
 }
 const colomY = (o, t) => { const [, dalt, baix, per, fase] = o, q = (t + fase) % per, m = per / 2, u = q < m ? q / m : 2 - q / m; return dalt + (baix - dalt) * u; };
 
 // ---------- Física ----------
 // x, y = cantonada de dalt a l'esquerra. quiet = tics atordit; inv = tics sense rebre més cops.
-const neix = () => ({ x: 60, y: -H, v: 0, vy: 0, terra: true, salts: 0, ti: 0, quiet: 0, inv: 0, t: 0, prem: false, net: 0, paret: false, impuls: -1, fi: false });
+const neix = c => { const s = neix0(); if (c.mon !== 'terrats') M[c.mon].neix(s); return s; };
+const neix0 = () => ({ x: 60, y: -H, v: 0, vy: 0, terra: true, salts: 0, ti: 0, quiet: 0, inv: 0, t: 0, prem: false, net: 0, paret: false, impuls: -1, fi: false });
 // Retorna 'salt' | 'salt2' | 'cop' | 'cau' | 'molla' | 'impuls' | 'fi' | null.
 function pas(c, s, prem) {
   if (s.fi) return null;
-  s.t++; const clic = prem && !s.prem; s.prem = prem; if (s.inv) s.inv--;
+  s.t++; const abansP = s.prem, clic = prem && !abansP; s.prem = prem; if (s.inv) s.inv--;
   if (s.quiet) { s.quiet--; return null; }
+  if (c.mon !== 'terrats') return M[c.mon].pas(c, s, prem, abansP);
   let ev = null;
   if (clic) s.net = 6;                              // un toc una mica abans d'aterrar també compta
   if (s.net) {
@@ -100,7 +112,7 @@ function pas(c, s, prem) {
 // ---------- Gravacions: tics entre cada prem i cada deixa ----------
 const repro = g => { let i = 0, falta = g.length ? g[0] : Infinity, p = false; return () => { while (falta === 0) { p = !p; i++; falta = i < g.length ? g[i] : Infinity; } falta--; return p; }; };
 // Torna a córrer una gravació i en dona els tics, o null si no arriba al final.
-function cronometra(c, g) { const s = neix(), b = repro(g); while (!s.fi && s.t < TOPALL) pas(c, s, b()); return s.fi ? s.t : null; }
+function cronometra(c, g) { const s = neix(c), b = repro(g); while (!s.fi && s.t < TOPALL) pas(c, s, b()); return s.fi ? s.t : null; }
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const xifra = g => g.map(n => { let t = ''; do { t += ABC[(n & 31) | (n > 31 ? 32 : 0)]; n >>= 5; } while (n); return t; }).join('');
 function desxifra(t) { const g = []; let n = 0, d = 0; for (const q of t) { const v = ABC.indexOf(q); if (v < 0 || d > 10) return null; n |= (v & 31) << d; if (v & 32) d += 5; else { g.push(n); n = d = 0; } } return d ? null : g; }
@@ -119,17 +131,17 @@ function llegeixRepte(t) {
 const ROBOTS = ['Tortuga', 'Gat', 'Falcó'], ESTILS = [[.55, 26], [.2, 40], [0, 50]];
 const robots = c => ESTILS.map((_, k) => robot(c, k)).sort((a, b) => b.tics - a.tics).map((q, k) => ({ ...q, nom: ROBOTS[k], robot: k }));
 function robot(c, k) {
-  const [error, mira] = ESTILS[k], r = atzar(c.dia * 31 + k), s = neix(), g = [], PLANS = [[], [0, 5], [0, 18], [0, 18, 24, 40], [8, 26], [0, 5, 18, 34]];
+  const mon = M[c.mon], error = ESTILS[k][0], mira = mon ? mon.mira[k] : ESTILS[k][1], r = atzar(c.dia * 31 + k), s = neix(c), g = [], PLANS = mon ? mon.plans : [[], [0, 5], [0, 18], [0, 18, 24, 40], [8, 26], [0, 5, 18, 34]];
   const prem = (p, i) => { let n = 0; for (const q of p) if (q <= i) n++; return n % 2 === 1; };
   let ult = 0, abans = false;
   while (!s.fi && s.t < TOPALL) {
     let millor = null, tria = PLANS[0];
-    for (const p of PLANS) { const z = { ...s }; let pena = 0; for (let i = 0; i < mira && !z.fi; i++) { const e = pas(c, z, prem(p, i)); if (e === 'cop' || e === 'cau') pena += 260; } const nota = z.x + z.v * 12 - pena - (z.y > 220 ? 200 : 0) - (z.paret ? z.y * .5 : 0) - p.length * 2; if (millor === null || nota > millor) { millor = nota; tria = p; } }
+    for (const p of PLANS) { const z = { ...s }; let pena = 0; for (let i = 0; i < mira && !z.fi; i++) { const e = pas(c, z, prem(p, i)); if (e === 'cop' || e === 'cau') pena += 260; } const nota = z.x + z.v * 12 - pena + (mon ? mon.nota ? mon.nota(z) : 0 : -(z.y > 220 ? 200 : 0) - (z.paret ? z.y * .5 : 0)) - p.length * 2; if (millor === null || nota > millor) { millor = nota; tria = p; } }
     if (r() < error * .5) tria = PLANS[Math.floor(r() * PLANS.length)];
     for (let i = 0; i < 8 && !s.fi; i++) { const q = prem(tria, i); if (q !== abans) { g.push(s.t - ult); ult = s.t; abans = q; } pas(c, s, q); }
-    if (tria.length > 1 && !s.fi) for (let i = 8; i < tria[tria.length - 1] + 1 && !s.fi && !s.terra; i++) { const q = prem(tria, i); if (q !== abans) { g.push(s.t - ult); ult = s.t; abans = q; } pas(c, s, q); }
+    if (!mon && tria.length > 1 && !s.fi) for (let i = 8; i < tria[tria.length - 1] + 1 && !s.fi && !s.terra; i++) { const q = prem(tria, i); if (q !== abans) { g.push(s.t - ult); ult = s.t; abans = q; } pas(c, s, q); }
   }
   return { g, tics: s.fi ? s.t : TOPALL };
 }
 const diaAvui = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-if (typeof module !== 'undefined') module.exports = { VERSIO, TEMES, temaDe, circuit, neix, pas, repro, cronometra, xifra, desxifra, creaRepte, llegeixRepte, robots, ROBOTS, TOPALL, diaAvui };
+if (typeof module !== 'undefined') module.exports = { VERSIO, NIVELLS, durDe, monDe, ORDRE, TEMES, temaDe, circuit, neix, pas, repro, cronometra, xifra, desxifra, creaRepte, llegeixRepte, robots, ROBOTS, TOPALL, diaAvui };

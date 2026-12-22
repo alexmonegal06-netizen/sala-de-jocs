@@ -48,7 +48,7 @@ svg{flex:0 0 42%;width:42%;height:100%}div{flex:1;align-self:center;padding:16px
     <g stroke="#2b1a2e" stroke-width="4"><rect x="48" y="150" width="46" height="46" rx="14" fill="#ffd23f" opacity=".65"/><path d="M58 196l-8 12M82 196l8 12" stroke-width="7" stroke-linecap="round"/><rect x="146" y="92" width="46" height="46" rx="14" fill="#fff"/><path d="M156 138l-12 8M180 138l12 6" stroke-width="7" stroke-linecap="round"/></g>
     <path d="M148 120l-34-8 4 16 30 2zM146 119h46v9h-46z" fill="#d9263d"/><path d="M72 164h6v12h-6zM83 164h6v12h-6zM170 106h6v12h-6zM181 106h6v12h-6z" fill="#2b1a2e"/>
   </svg>
-  <div><h2>Atrapa’m</h2><p>Un circuit nou cada dia. Corre contra els fantasmes.</p><small data-j="atrapam"></small></div>
+  <div><h2>Atrapa’m</h2><p>Cada dia, una cursa nova en un món diferent.</p><small data-j="atrapam"></small></div>
 </a>
 <a id="eco" href="eco/index.html">
   <svg viewBox="0 0 300 300" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
@@ -82,7 +82,7 @@ const llegeix = c => { try { return JSON.parse(localStorage.getItem(c)) || {}; }
 const posa = (j, t) => { document.querySelector(`[data-j=${j}]`).textContent = t; };
 function pinta() {
   const t = Aparell.tactil, e = Object.keys(llegeix('eco-progres-v1').millor || {}).length, b = (llegeix('un-sol-boto-v1').passats || []).length;
-  const a = (llegeix('atrapam-v1').dies || {})[Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5)];
+  const a = (llegeix('atrapam-v2').dies || {})[Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5)];
   posa('atrapam', a ? `Avui: ${(Math.round(a.t / .6) / 100).toFixed(2).replace('.', ',')} s` : t ? 'Mig minut, amb un dit' : 'Mig minut, amb l’espai');
   posa('eco', (e ? `${e} de 24 nivells` : '24 nivells') + (t ? ', amb el mòbil ajagut' : ', amb teclat'));
   posa('boto', (b ? `${b} de 30 nivells` : '30 nivells') + (t ? ', tocant la pantalla' : ', amb l’espai'));

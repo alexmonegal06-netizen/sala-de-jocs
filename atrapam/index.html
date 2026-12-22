@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Atrapa'm</title>
-<meta name="claude:search" content="Joc de curses en català per a mòbil i ordinador que es juga amb un sol dit. Cada dia hi ha un circuit nou de mig minut pels terrats d'una ciutat, igual per a tothom, i es corre contra els fantasmes dels amics o de tres robots. Dibuix pla de terrats, xemeneies i coloms.">
-<meta name="description" content="Un circuit nou cada dia pels terrats. Corre contra els fantasmes dels teus amics.">
+<meta name="claude:search" content="Joc de curses en català per a mòbil i ordinador que es juga amb un sol dit. Cada dia hi ha un circuit nou de mig minut en un món diferent (terrats, esquí, fons del mar, estació espacial o selva), igual per a tothom, i es corre contra els fantasmes dels amics o de tres robots. També hi ha curses lliures. Dibuix pla i de colors vius.">
+<meta name="description" content="Cada dia, una cursa nova en un món diferent. Corre contra els fantasmes dels teus amics.">
 <meta property="og:title" content="Atrapa'm">
-<meta property="og:description" content="T'han reptat a una cursa de mig minut pels terrats. A veure si atrapes el fantasma.">
+<meta property="og:description" content="T'han reptat a una cursa de mig minut. A veure si atrapes el fantasma.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://alexmonegal06-netizen.github.io/tres-jocs/icones/atrapam.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -35,7 +35,7 @@ button,.enllac{font:inherit;font-weight:600;color:inherit;background:#fff;border
 h1{font:400 clamp(38px,11vw,54px)/1 Bungee,system-ui;margin:0;color:var(--teula)}
 h2{font:400 28px/1.05 Bungee,system-ui;margin:0}
 p{margin:0}
-.tema{background:#ffe0a3;border-radius:12px;padding:9px 14px}.tema b{display:block;font:400 19px/1.2 Bungee,system-ui}
+.tema{background:#ffe0a3;border-radius:12px;padding:9px 14px}.tema small{font-size:15px;font-weight:600}.tema b{display:block;font:400 19px/1.2 Bungee,system-ui}
 .fila{display:flex;gap:8px;flex-wrap:wrap}.fila>*{flex:1 1 auto}
 ol{list-style:none;margin:0;padding:0;border:3px solid var(--tinta);border-radius:12px;overflow:hidden;background:#fff}
 li{display:grid;grid-template-columns:26px 16px 1fr auto;gap:8px;align-items:center;padding:7px 12px}
@@ -51,40 +51,45 @@ form{display:flex;flex-direction:column;gap:12px}label{font-weight:600;display:g
 <div id="hud"><button id="bMenu" aria-label="Menú">☰</button><div id="temps"></div><button id="bTorna" aria-label="Torna a començar la cursa">↻</button></div>
 <div id="avis"></div>
 <main id="capa"></main>
+<script src="mons.js"></script>
 <script src="nucli.js"></script>
+<script src="dibuixos.js"></script>
 <script src="xarxa.js"></script>
 <script>
 {
 const $ = q => document.querySelector(q), cv = $('#c'), g = cv.getContext('2d'), TINTA = '#2b1a2e';
 const net = t => String(t).replace(/[&<>"']/g, q => `&#${q.charCodeAt(0)};`);
 const segons = t => (Math.round(t / .6) / 100).toFixed(2).replace('.', ',') + ' s';
-const CLAU = 'atrapam-v1', AVUI = () => diaAvui();
+const CLAU = 'atrapam-v2', AVUI = () => diaAvui();
 let d = { nom: '', so: true, jo: Xarxa.codi(10), grups: [], actiu: 0, dies: {}, rivals: {}, robots: {} };
 try { d = Object.assign(d, JSON.parse(localStorage.getItem(CLAU))); } catch (e) {}
 const guarda = () => { for (const k of ['dies', 'rivals', 'robots']) for (const q of Object.keys(d[k])) if (+q < AVUI() - 30) delete d[k][q]; try { localStorage.setItem(CLAU, JSON.stringify(d)); } catch (e) {} };
 guarda();
+// Curses lliures: circuits amb número molt alt; tot el que en surt es queda a la memòria i no toca la cursa del dia.
+const LLIURE = 100000, mem = { dies: {}, rivals: {}, robots: {} }, lloc = k => k >= LLIURE ? mem : d, lliure = () => dia >= LLIURE;
+const NOMS = { terrats: 'Terrats', esqui: 'Esquí', mar: 'Fons del mar', espai: 'Espai', selva: 'Selva' };
 const grup = () => d.grups[d.actiu] || d.grups[0];
-const nomDia = k => k === AVUI() ? 'd’avui' : 'del ' + new Date(k * 864e5).toLocaleDateString('ca', { day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^de /, '');
+const nomDia = k => k >= LLIURE ? 'lliure' : k === AVUI() ? 'd’avui' : 'del ' + new Date(k * 864e5).toLocaleDateString('ca', { day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/^de /, '');
 
 let ac;
 function so(a, b, t, tipus = 'triangle', vol = .07) {
   if (!d.so) return;
   try { ac = ac || new AudioContext(); const o = ac.createOscillator(), v = ac.createGain(), z = ac.currentTime; o.type = tipus; o.frequency.setValueAtTime(a, z); o.frequency.exponentialRampToValueAtTime(b, z + t); v.gain.setValueAtTime(vol, z); v.gain.exponentialRampToValueAtTime(.001, z + t); o.connect(v).connect(ac.destination); o.start(z); o.stop(z + t); } catch (e) {}
 }
-const SONS = { salt: [300, 560, .12], salt2: [420, 800, .13], cop: [220, 60, .3, 'sawtooth'], cau: [500, 60, .5, 'sawtooth'], molla: [180, 900, .3], impuls: [500, 1300, .25], fi: [520, 1040, .5] };
+const SONS = { salt: [300, 560, .12], salt2: [420, 800, .13], cop: [220, 60, .3, 'sawtooth'], cau: [500, 60, .5, 'sawtooth'], molla: [180, 900, .3], impuls: [500, 1300, .25], fi: [520, 1040, .5], tomb: [400, 1400, .35], anella: [700, 1500, .2], gira: [260, 620, .14], liana: [340, 420, .08] };
 
 // ---------- Rivals ----------
 // Cada rival: { nom, g, tics, tipus: 'amic' | 'robot' | 'jo' }
 let dia = AVUI(), circ = circuit(dia), delGrup = [], estatGrup = '';
 const TINTS = ['#ffd23f', '#7b2d8b', '#2f6fed', '#3bceac', '#ff6fa3', '#8fd14f', '#ff9f1c', '#0b7a75', '#d7263d', '#a0e7ff', '#c9a227', '#6d6875'];
 function robotsAvui() {
-  if (!d.robots[dia]) { d.robots[dia] = robots(circ).map(q => ({ nom: q.nom, r: xifra(q.g), t: q.tics })); guarda(); }
-  return d.robots[dia].map(q => ({ nom: q.nom, g: desxifra(q.r), tics: q.t, tipus: 'robot' }));
+  const l = lloc(dia); if (!l.robots[dia]) { l.robots[dia] = robots(circ).map(q => ({ nom: q.nom, r: xifra(q.g), t: q.tics })); guarda(); }
+  return l.robots[dia].map(q => ({ nom: q.nom, g: desxifra(q.r), tics: q.t, tipus: 'robot' }));
 }
-const meva = () => d.dies[dia] && { nom: d.nom || 'Tu', g: desxifra(d.dies[dia].r), tics: d.dies[dia].t, tipus: 'jo' };
+const meva = () => { const q = lloc(dia).dies[dia]; return q && { nom: d.nom || 'Tu', g: desxifra(q.r), tics: q.t, tipus: 'jo' }; };
 function amics() {
   const m = new Map(); for (const q of delGrup) m.set(q.nom + q.id, q);
-  for (const q of d.rivals[dia] || []) if (![...m.values()].some(z => z.nom === q.nom)) m.set(q.nom, { nom: q.nom, g: desxifra(q.r), tics: q.t, tipus: 'amic' });
+  for (const q of lloc(dia).rivals[dia] || []) if (![...m.values()].some(z => z.nom === q.nom)) m.set(q.nom, { nom: q.nom, g: desxifra(q.r), tics: q.t, tipus: 'amic' });
   return [...m.values()].sort((a, b) => a.tics - b.tics);
 }
 // A la cursa: tots els amics (fins a 12), la teva millor marca i el robot més lent que encara no has guanyat.
@@ -97,7 +102,7 @@ const llistaTemps = () => { const jo = meva(); return [...amics(), ...robotsAvui
 // ---------- Grup en línia ----------
 let validats = new Map();
 async function actualitza() {
-  const q = grup(); if (!Xarxa.activa || !q) { delGrup = []; return; }
+  const q = grup(); if (!Xarxa.activa || !q || lliure()) { delGrup = []; return; }
   const aquest = dia; estatGrup = estatGrup || 'Buscant els temps del grup…';
   try {
     await puja(); const t = await Xarxa.llegeix(q.id, aquest) || {}; if (aquest !== dia || q !== grup()) return;
@@ -120,23 +125,24 @@ setInterval(() => { if (!document.hidden && (mode === 'menu' || mode === 'final'
 document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'menu') { if (dia < AVUI() && !repte) posaDia(AVUI()); actualitza(); } });
 
 // ---------- Cursa ----------
-let mode = 'menu', s = neix(), fant = [], compte = 0, premut = false, grava = [], ultim = 0, abansP = false, cam = [0, -200], pols = [], demo = null, repte = null, prova = false, final = null, espera = 0;
-function posaDia(k) { dia = k; circ = circuit(k); delGrup = []; estatGrup = ''; demo = null; }
+let mode = 'menu', s = neix(circ), fant = [], compte = 0, premut = false, grava = [], ultim = 0, abansP = false, cam = [0, -200], pols = [], demo = null, repte = null, prova = false, final = null, espera = 0;
+function posaDia(k) { dia = k; circ = circuit(k); delGrup = []; estatGrup = ''; demo = null; s = neix(circ); fant = []; mida(); }
 function comenca(p = false) {
   prova = p === true;
-  mode = 'corre'; document.body.className = 'corre'; $('#capa').className = ''; s = neix(); grava = []; ultim = 0; abansP = premut = false; pols = [];
-  fant = (prova ? [] : rivals()).map(q => ({ ...q, s: neix(), b: repro(q.g) })); compte = 100; cam = [-120, -260]; document.activeElement?.blur();
+  mode = 'corre'; document.body.className = 'corre'; $('#capa').className = ''; s = neix(circ); grava = []; ultim = 0; abansP = premut = false; pols = [];
+  fant = (prova ? [] : rivals()).map(q => ({ ...q, s: neix(circ), b: repro(q.g) })); compte = 100; cam = [-120, -260]; document.activeElement?.blur();
 }
+const com = () => circ.mon === 'terrats' ? (Aparell.tactil ? 'Toca' : 'Prem espai') + ' per saltar. Si ho tornes a fer a l’aire, saltes més amunt.' : MONS[circ.mon].com[Aparell.tactil ? 0 : 1];
 function posicio() { return 1 + fant.filter(q => q.s.fi ? !s.fi || q.tics < s.t : q.s.x > s.x).length; }
 function tic() {
   if (mode === 'menu') {                              // de fons, un robot ensenya el circuit
-    if (!demo) { const r = d.robots[dia] && robotsAvui()[1]; if (!r) return; demo = { s: neix(), b: repro(r.g), color: '#fff', nom: '' }; }
+    if (!demo) { const r = lloc(dia).robots[dia] && robotsAvui()[1]; if (!r) return; demo = { s: neix(circ), b: repro(r.g), color: '#fff', nom: '' }; }
     pas(circ, demo.s, demo.b()); if (demo.s.fi) demo = null; else mouCam(demo.s); return;
   }
   if (mode !== 'corre') return;
   if (compte > 0) {
     compte--; if (compte === 99 || compte === 66 || compte === 33) so(440, 440, .1); if (!compte) so(880, 880, .2);
-    $('#avis').innerHTML = compte ? Math.ceil(compte / 33.4) + (Object.keys(d.dies).length ? `<small>${circ.tema.nom}${prova ? ' · cursa de prova' : ''}</small>` : `<small>${Aparell.tactil ? 'Toca' : 'Prem espai'} per saltar. Si ho tornes a fer a l’aire, saltes més amunt.</small>`) : ''; mouCam(s); return;
+    $('#avis').innerHTML = compte ? Math.ceil(compte / 33.4) + `<small>${com()}</small>` : ''; mouCam(s); return;
   }
   for (const q of fant) if (!q.s.fi) pas(circ, q.s, q.b());
   if (final) { if (--espera <= 0) mostraFinal(); return; }
@@ -151,31 +157,34 @@ function acaba() {
   if (prova) { final = { t: s.t, prova }; espera = 45; return; }
   const jo = meva(), pos = posicio(), millor = !jo || s.t < jo.tics;
   final = { t: s.t, abans: jo && jo.tics, millor, pos, rivals: fant.filter(q => q.tipus !== 'jo') }; espera = 45; $('#temps').innerHTML = segons(s.t);
-  if (millor) { d.dies[dia] = { r: xifra(grava), t: s.t, env: [] }; guarda(); }
+  if (millor) { lloc(dia).dies[dia] = { r: xifra(grava), t: s.t, env: [] }; guarda(); }
 }
-function mouCam(q) { cam[0] += (q.x + q.v * 16 - cam[0]) * .12; const y = Math.min(q.y, 200); cam[1] += (y - cam[1]) * .07; }
+function mouCam(q) { cam[0] += (q.x + q.v * 16 - cam[0]) * .12; const D = DIB[circ.mon], y = D ? D.y(q) : Math.min(q.y, 200); cam[1] += (y - cam[1]) * (D ? .16 : .07); }
 
 // ---------- Pantalles ----------
 function capa(m, html) { mode = m; document.body.className = m; $('#avis').textContent = ''; $('#capa').innerHTML = html; $('#capa').className = 'on'; $('#capa').scrollTop = 0; }
 const taula = () => { const l = llistaTemps(); return `<ol>${l.map((q, k) => `<li class="${q.tipus}"><span>${k + 1}</span><i style="background:${q.tipus === 'jo' ? '#fff' : q.tipus === 'robot' ? '#9aa3ad' : TINTS[amics().findIndex(z => z.nom === q.nom && z.tics === q.tics) % 12] || '#fff'}"></i><span>${net(q.nom)}${q.tipus === 'robot' ? ' (robot)' : ''}</span><b>${segons(q.tics)}</b></li>`).join('')}</ol>`; };
-const blocGrup = () => !Xarxa.activa ? '' : d.grups.length
+const blocGrup = () => !Xarxa.activa || lliure() ? '' : d.grups.length
   ? `<div class="fila">${d.grups.map((q, k) => `<button class="xip" data-a="grup" data-v="${k}" aria-pressed="${q === grup()}">${net(q.nom)}</button>`).join('')}<button class="xip" data-a="nouGrup" aria-label="Crea un altre grup">+</button></div>${estatGrup ? `<p>${estatGrup}</p>` : ''}` : '';
-const boto = () => Xarxa.activa ? grup() ? '<button data-a="convida">Convida algú al grup</button>' : '<button data-a="nouGrup">Crea un grup amb els amics</button>' : meva() ? '<button data-a="envia">Repta un amic</button>' : '';
+const boto = () => Xarxa.activa && !lliure() ? grup() ? '<button data-a="convida">Convida algú al grup</button>' : '<button data-a="nouGrup">Crea un grup amb els amics</button>' : meva() ? '<button data-a="envia">Repta un amic</button>' : '';
 function menu() {
   final = null; $('#temps').textContent = ''; if (mode !== 'menu') demo = null;
-  capa('menu', `<h1>Atrapa’m</h1><p>${repte ? `<b>${net(repte)} et repta!</b> ` : ''}Circuit ${nomDia(dia)}, igual per a tothom. </p>
-  <p class="tema"><b>${circ.tema.nom}</b>${circ.tema.text}</p>
-  <button class="gran" data-a="corre">Corre</button><button data-a="prova">Cursa de prova (no compta)</button><div id="refresc"></div>
+  if (lliure()) { capa('menu', `<h1>${NOMS[circ.mon]}</h1>${repte ? `<p><b>${net(repte)} et repta!</b></p>` : ''}
+  <p class="tema"><small>${NIVELLS[circ.dur]}</small><b>${circ.tema.nom}</b>${circ.tema.text}<br>${com()}</p><button class="gran" data-a="corre">Corre</button><div class="fila"><button data-a="mon" data-v="${circ.mon}">Un altre circuit</button><button data-a="lliures">Un altre món</button></div>
+  <div id="refresc"></div><p>Cursa lliure: no compta per a la del dia.</p><button data-a="avui">Cursa del dia</button>`); refresca(); return; }
+  capa('menu', `<h1>Atrapa’m</h1>${repte ? `<p><b>${net(repte)} et repta!</b></p>` : ''}
+  <p class="tema"><small>Cursa ${nomDia(dia)} · ${NOMS[circ.mon]} · ${NIVELLS[circ.dur]}</small><b>${circ.tema.nom}</b>${circ.tema.text}<br>${com()}</p>
+  <button class="gran" data-a="corre">Corre</button><div class="fila"><button data-a="prova">Cursa de prova</button><button data-a="lliures">Curses lliures</button></div><div id="refresc"></div>
   <div class="fila">${dia !== AVUI() ? '<button data-a="avui">Circuit d’avui</button>' : ''}<button data-a="so">So: ${d.so ? 'sí' : 'no'}</button><a class="enllac" href="../index.html">Tots els jocs</a></div>`); refresca();
 }
-function refresca() { const r = $('#refresc'); if (r) { r.style.cssText = 'display:grid;gap:12px'; r.innerHTML = blocGrup() + (d.robots[dia] ? taula() : '') + boto(); } }
+function refresca() { const r = $('#refresc'); if (r) { r.style.cssText = 'display:grid;gap:12px'; r.innerHTML = blocGrup() + (lloc(dia).robots[dia] ? taula() : '') + boto(); } }
 function mostraFinal() {
   if (final.prova) { const t = final.t, jo = meva(); final = null; capa('final', `<h1>${segons(t)}</h1><p>Era una prova i no compta.${jo ? ` La teva millor marca és ${segons(jo.tics)}.` : ' Quan el tinguis après, vés a per la bona.'}</p><button class="gran" data-a="corre">Ara de veritat</button><button data-a="prova">Una altra prova</button><button data-a="menu">Menú</button>`); return; }
   const f = final, guanyats = f.rivals.filter(q => q.tics > f.t), davant = f.rivals.filter(q => q.tics <= f.t).sort((a, b) => b.tics - a.tics)[0];
   const frase = davant ? `T’ha faltat ${segons(f.t - davant.tics)} per atrapar ${net(davant.nom)}.` : guanyats.length ? `Has atrapat ${guanyats.length > 1 ? 'tothom' : net(guanyats[0].nom)}!` : 'Bona cursa!';
   final = null;
   capa('final', `<h1>${segons(f.t)}</h1><p>${frase} ${f.abans ? f.millor ? `Has baixat ${segons(f.abans - f.t)} la teva marca.` : `La teva millor marca és ${segons(f.abans)}.` : ''}</p>
-  <button class="gran" data-a="corre">Torna-hi</button><div id="refresc"></div>${dia === AVUI() ? `<p>Demà: <b>${temaDe(dia + 1).nom}</b>.</p>` : ''}<button data-a="menu">Menú</button>`); refresca(); actualitza();
+  <button class="gran" data-a="corre">Torna-hi</button><div id="refresc"></div>${dia === AVUI() ? `<p>Demà: <b>${NOMS[monDe(dia + 1)]} · ${temaDe(dia + 1).nom}</b>, ${NIVELLS[durDe(dia + 1)].toLowerCase()}.</p>` : ''}<button data-a="menu">Menú</button>`); refresca(); actualitza();
 }
 // Un sol formulari per a noms; en acabar, fa el que calgui.
 function demana(titol, camps, text, fes) {
@@ -193,9 +202,11 @@ const arrel = location.origin + location.pathname, aHex = t => [...new TextEncod
 const deHex = t => { try { return new TextDecoder().decode(new Uint8Array((t.match(/../g) || []).map(q => parseInt(q, 16)))); } catch (e) { return ''; } };
 const ACC = {
   corre: () => comenca(), prova: () => comenca(true), menu() { menu(); actualitza(); }, avui() { repte = null; posaDia(AVUI()); prepara(); },
+  lliures() { capa('nom', `<h2>Curses lliures</h2><p>Tria un món i corre tant com vulguis. No compta per a la cursa del dia.</p>${Object.keys(NOMS).map(m => `<button data-a="mon" data-v="${m}">${NOMS[m]}</button>`).join('')}<button data-a="avui">Torna a la cursa del dia</button>`); },
+  mon(b) { repte = null; let k = LLIURE + Math.floor(Math.random() * 800000); while (monDe(k) !== b.dataset.v) k++; posaDia(k); demo = null; prepara(); },
   so(b) { d.so = !d.so; guarda(); b.textContent = 'So: ' + (d.so ? 'sí' : 'no'); },
   grup(b) { d.actiu = +b.dataset.v; delGrup = []; estatGrup = ''; guarda(); refresca(); actualitza(); },
-  envia(b) { if (!d.nom) return demana('Com et dius?', [['nom', 'El veurà qui rebi el repte', '', 12]], 'Continua', v => { posaNom(v); menu(); }); const q = d.dies[dia]; comparteix(`He fet ${segons(q.t)} a Atrapa’m. A veure si m’atrapes:`, arrel + '#r=' + creaRepte(dia, d.nom, desxifra(q.r)), b); },
+  envia(b) { if (!d.nom) return demana('Com et dius?', [['nom', 'El veurà qui rebi el repte', '', 12]], 'Continua', v => { posaNom(v); menu(); }); const q = lloc(dia).dies[dia]; comparteix(`He fet ${segons(q.t)} a Atrapa’m. A veure si m’atrapes:`, arrel + '#r=' + creaRepte(dia, d.nom, desxifra(q.r)), b); },
   convida(b) { const q = grup(); comparteix(`Entra al grup «${q.nom}» d’Atrapa’m. Cada dia hi ha un circuit nou, a veure qui el fa més ràpid:`, arrel + `#g=${q.id}.${aHex(q.nom)}x`, b); },
   nouGrup() {
     demana('Crea un grup', [['nom', 'Com et dius?', d.nom, 12], ['colla', 'Nom del grup', '', 20]], 'Crea’l', async (v, c) => {
@@ -212,8 +223,8 @@ function llegeixEnllac() {
   const h = location.hash; if (!h) return false; history.replaceState(null, '', location.pathname + location.search);
   if (h.startsWith('#r=')) {
     const r = llegeixRepte(h.slice(3));
-    if (!r || r.antic || r.dia > AVUI() + 1) { avisa(r && r.antic ? 'Aquest repte és d’una versió anterior del joc i ja no es pot córrer.' : 'Aquest enllaç està incomplet. Demana que te’l tornin a enviar.'); return true; }
-    posaDia(r.dia); repte = r.nom; const l = (d.rivals[dia] || []).filter(q => q.nom !== r.nom || q.t < r.tics); if (!l.some(q => q.nom === r.nom)) l.push({ nom: r.nom, r: xifra(r.g), t: r.tics }); d.rivals[dia] = l.slice(-12); guarda(); return false;
+    if (!r || r.antic || (r.dia > AVUI() + 1 && r.dia < LLIURE)) { avisa(r && r.antic ? 'Aquest repte és d’una versió anterior del joc i ja no es pot córrer.' : 'Aquest enllaç està incomplet. Demana que te’l tornin a enviar.'); return true; }
+    posaDia(r.dia); repte = r.nom; const l = (lloc(dia).rivals[dia] || []).filter(q => q.nom !== r.nom || q.t < r.tics); if (!l.some(q => q.nom === r.nom)) l.push({ nom: r.nom, r: xifra(r.g), t: r.tics }); lloc(dia).rivals[dia] = l.slice(-12); guarda(); return false;
   }
   const m = /^#g=([a-z0-9]{16})\.([0-9a-f]{0,160})x$/.exec(h); if (!m) return false;
   const nom = netejaNom2(deHex(m[2]), 20) || 'Grup', ja = d.grups.findIndex(q => q.id === m[1]);
@@ -229,7 +240,7 @@ document.addEventListener('pointerdown', e => { if (mode !== 'corre' || e.target
 for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { premut = false; });
 addEventListener('blur', () => { premut = false; });
 document.addEventListener('contextmenu', e => { if (Aparell.tactil && !e.target.closest('input')) e.preventDefault(); });
-addEventListener('keydown', e => { if (mode === 'nom' || e.ctrlKey || e.metaKey) return; if (e.code === 'Escape') return ACC.menu(); if (e.code === 'KeyR' && !e.repeat) { final = null; return comenca(prova && mode === 'corre'); } if (mode === 'corre' && ['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) premut = true; } });
+addEventListener('keydown', e => { if (mode === 'nom' || e.ctrlKey || e.metaKey) return; if (e.code === 'Escape') return ACC.menu(); if (e.code === 'KeyR' && !e.repeat && !e.target.closest('input')) { final = null; return comenca(prova && mode === 'corre'); } if (mode === 'corre' && ['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) premut = true; } });
 addEventListener('keyup', e => { if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) premut = false; });
 
 // ---------- Dibuix: els terrats ----------
@@ -241,23 +252,37 @@ function ciutat(par, base, c, llavor, amp) {
   const o = cam[0] * par, i0 = Math.floor(o / amp) - 1; g.fillStyle = c;
   for (let i = i0; i < i0 + vw / amp + 3; i++) { const h = 60 + ((Math.imul(i + llavor, 2654435761) >>> 0) % 130), x = i * amp - o; g.fillRect(x, base - h, amp + 1, vh); if (i % 3 === 0) g.fillRect(x + amp * .4, base - h - 26, 6, 30); }
 }
-function corredor(q, color, nom, alfa) {
+function corredor(q, color, nom, alfa, moc) {
+  const m = circ.mon, cx = q.x + 13, cy = q.y + 17; g.save();
+  if (m === 'selva' && q.liana >= 0) { const [hx, hy] = circ.ganxos[q.liana]; g.globalAlpha = alfa; g.strokeStyle = '#3f6b34'; g.lineWidth = 5; g.beginPath(); g.moveTo(hx, hy); g.lineTo(cx, q.y + 4); g.stroke(); }
+  g.translate(cx, cy);
+  if (m === 'espai' && q.g < 0) g.scale(1, -1);
+  if (m === 'esqui') { const p = q.terra ? Math.atan(MONS.terreny(circ, cx, q.ti).p) : Math.max(-.5, Math.min(.6, q.vy * .04)); if (q.terra) { g.translate(0, 17); g.rotate(p); g.translate(0, -17); if (q.carr) { g.translate(0, 17); g.scale(1.08, 1 - q.carr * .012); g.translate(0, -17); } } else g.rotate(p - q.gir / MONS.VOLTA * Math.PI * 2); }
+  if (m === 'mar') g.rotate(q.vy * .07); if (m === 'selva' && !q.terra) g.rotate(Math.max(-.6, Math.min(.6, q.v * -.03 + q.vy * .04)));
+  g.translate(-cx, -cy); cos(q, color, alfa, m); if (moc) mocador(q); g.restore(); g.globalAlpha = alfa;
+  if (nom) { const { x, y } = q; g.font = '600 15px Rubik,system-ui'; g.textAlign = 'center'; const w = g.measureText(nom).width; g.fillStyle = '#fff6e9'; g.fillRect(x + 13 - w / 2 - 5, y - 32, w + 10, 20); g.fillStyle = TINTA; g.fillText(nom, x + 13, y - 17); }
+  g.globalAlpha = 1;
+}
+function cos(q, color, alfa, m) {
   const { x, y } = q, t = q.t, pas_ = q.terra && q.v > .5 ? Math.sin(t * .55) * 8 : 6; g.globalAlpha = alfa;
   if (q.quiet && t % 8 < 4) g.globalAlpha = alfa * .4;
   g.strokeStyle = TINTA; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 9, y + 25); g.lineTo(x + 9 - pas_, y + 33); g.moveTo(x + 17, y + 25); g.lineTo(x + 17 + pas_, y + 33); g.stroke();
   g.fillStyle = color; g.lineWidth = 3; g.beginPath(); g.roundRect(x, y, 26, 27, 9); g.fill(); g.stroke();
   g.fillStyle = TINTA; g.fillRect(x + 13, y + 8, 4, 7); g.fillRect(x + 20, y + 8, 4, 7);
-  if (nom) { g.font = '600 15px Rubik,system-ui'; g.textAlign = 'center'; const w = g.measureText(nom).width; g.fillStyle = '#fff6e9'; g.fillRect(x + 13 - w / 2 - 5, y - 28, w + 10, 20); g.fillStyle = TINTA; g.fillText(nom, x + 13, y - 13); }
-  g.globalAlpha = 1;
+  if (m === 'esqui') { g.strokeStyle = '#d9263d'; g.lineWidth = 5; g.beginPath(); g.moveTo(x - 10, y + 34); g.lineTo(x + 34, y + 34); g.lineTo(x + 40, y + 29); g.stroke(); g.fillStyle = TINTA; g.fillRect(x + 10, y + 5, 17, 11); g.fillStyle = '#ffb347'; g.fillRect(x + 12, y + 7, 14, 7); }
+  if (m === 'mar') { g.strokeStyle = TINTA; g.lineWidth = 3; g.fillStyle = '#ffd23f'; g.beginPath(); g.roundRect(x - 10, y + 4, 10, 20, 4); g.fill(); g.stroke(); g.fillStyle = '#c8f4f8aa'; g.beginPath(); g.roundRect(x + 9, y + 4, 19, 14, 5); g.fill(); g.stroke(); g.fillStyle = TINTA; g.fillRect(x + 13, y + 8, 4, 7); g.fillRect(x + 20, y + 8, 4, 7); }
+  if (m === 'espai') { g.fillStyle = '#c8e8ff44'; g.strokeStyle = '#eaf4ff'; g.lineWidth = 3; g.beginPath(); g.arc(x + 13, y + 11, 20, 0, 7); g.fill(); g.stroke(); }
 }
-function mocador(q) { const f = Math.sin(q.t * .4) * 3; g.fillStyle = '#d9263d'; g.fillRect(q.x, q.y + 17, 26, 5); g.beginPath(); g.moveTo(q.x + 2, q.y + 17); g.lineTo(q.x - 14 - q.v * 1.6, q.y + 14 + f - q.vy * .6); g.lineTo(q.x - 10 - q.v * 1.4, q.y + 22 + f - q.vy * .6); g.lineTo(q.x + 2, q.y + 22); g.fill(); }
+function mocador(q) { const vy = circ.mon === 'espai' ? q.vy * q.g : q.vy, f = Math.sin(q.t * .4) * 3; g.fillStyle = '#d9263d'; g.fillRect(q.x, q.y + 17, 26, 5); g.beginPath(); g.moveTo(q.x + 2, q.y + 17); g.lineTo(q.x - 14 - q.v * 1.6, q.y + 14 + f - vy * .6); g.lineTo(q.x - 10 - q.v * 1.4, q.y + 22 + f - vy * .6); g.lineTo(q.x + 2, q.y + 22); g.fill(); }
 function pinta() {
   const hora = circ.tema.hora ?? dia % 4, H_ = HORES[hora], nit = hora === 2, lat = mode !== 'corre' && innerWidth > innerHeight ? Math.min(430, innerWidth * .56) / e1 : 0, baix = mode !== 'corre' && !lat ? vh * .5 : 0;
-  g.setTransform(cv.width / vw, 0, 0, cv.width / vw, 0, 0); r4(0, 0, vw, vh, H_[0]);
+  g.setTransform(cv.width / vw, 0, 0, cv.width / vw, 0, 0); const D = DIB[circ.mon], v = { x: cam[0], y: 0, w: vw, h: vh, b: vh - baix };
+  if (D) D.fons(g, v); else { r4(0, 0, vw, vh, H_[0]);
   g.fillStyle = H_[3]; g.beginPath(); g.arc(vw * .22, vh * .2, 34, 0, 7); g.fill();
-  const hor = (vh - baix) * .74 - cam[1] * .12; ciutat(.12, hor, H_[1], 5, 74); ciutat(.3, hor + 60, H_[2], 90, 110);
-  const ox = cam[0] - (vw - lat) * .3, oy = cam[1] - (vh - baix) * .58; g.save(); g.translate(-ox, -oy);
+  const hor = (vh - baix) * .74 - cam[1] * .12; ciutat(.12, hor, H_[1], 5, 74); ciutat(.3, hor + 60, H_[2], 90, 110); }
+  const ox = cam[0] - (vw - lat) * .3, oy = cam[1] - (vh - baix) * (D ? D.alt : .58); g.save(); g.translate(-ox, -oy);
   const veu = (x, w) => x < ox + vw + 60 && x + w > ox - 60, T = mode === 'menu' && demo ? demo.s.t : s.t;
+  if (D) { v.x = ox; v.y = oy; D.mon(g, circ, v, T); } else {
   circ.terrats.forEach(([x, w, y], i) => {
     if (!veu(x, w)) return; r4(x, y, w, 1200, nit ? ['#4a5a7d', '#54506f', '#6a5670', '#455f70', '#5d5a78'][i % 5] : FAC[i % 5]);
     for (let fx = x + 26; fx < x + w - 34; fx += 58) for (let fy = y + 46; fy < oy + vh; fy += 74) { r4(fx, fy, 24, 36, nit && (Math.imul(fx + fy | 0, 2654435761) >>> 0) % 3 === 0 ? '#ffd98a' : nit ? '#2b3a5c' : '#7d9aa5'); }
@@ -268,14 +293,15 @@ function pinta() {
   for (const [x, y] of circ.impulsos) if (veu(x, 70)) { r4(x, y - 5, 70, 7, '#ffd23f'); g.fillStyle = '#ffd23f'; g.strokeStyle = TINTA; g.lineWidth = 2; for (let k = 0; k < 3; k++) { const q = x + 6 + k * 21 + (T % 20) * .5; g.beginPath(); g.moveTo(q, y - 30); g.lineTo(q + 13, y - 20); g.lineTo(q, y - 10); g.closePath(); g.fill(); g.stroke(); } }
   for (const [x, y] of circ.molles) if (veu(x, 60)) { for (let k = 0; k < 4; k++) r4(x + k * 15, y - 13, 15, 9, k % 2 ? '#fff' : '#0b7a75'); r4(x + 4, y - 5, 4, 6, TINTA); r4(x + 52, y - 5, 4, 6, TINTA); }
   for (const o of circ.coloms) if (veu(o[0], 40)) { const y = colomY(o, T), a = Math.sin(T * .5) * 9; g.fillStyle = '#5d6b7a'; g.strokeStyle = TINTA; g.lineWidth = 2; g.beginPath(); g.ellipse(o[0] + 17, y, 16, 10, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(o[0] + 10, y - 3); g.lineTo(o[0] + 20, y - 10 - a); g.lineTo(o[0] + 26, y - 2); g.fill(); g.stroke(); r4(o[0] + 2, y - 7, 4, 4, '#fff'); g.fillStyle = '#ff9f1c'; g.beginPath(); g.moveTo(o[0] + 2, y - 2); g.lineTo(o[0] - 7, y + 1); g.lineTo(o[0] + 3, y + 3); g.fill(); }
-  const tm = circ.terrats[circ.terrats.length - 1][2]; r4(circ.fi, tm - 150, 6, 150, TINTA); for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) r4(circ.fi + 6 + a * 12, tm - 150 + b * 12, 12, 12, (a + b) % 2 ? '#fff' : TINTA);
-  if (mode === 'menu') { if (demo) { corredor(demo.s, '#fff', '', 1); mocador(demo.s); } }
-  else { for (const q of fant) corredor(q.s, q.color, q.tipus === 'jo' ? 'La teva marca' : q.nom, .62); corredor(s, '#fff', '', 1); mocador(s); }
+  }
+  const tm = circ.yFi; r4(circ.fi, tm - 150, 6, 150, TINTA); for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) r4(circ.fi + 6 + a * 12, tm - 150 + b * 12, 12, 12, (a + b) % 2 ? '#fff' : TINTA);
+  if (mode === 'menu') { if (demo) corredor(demo.s, '#fff', '', 1, true); }
+  else { for (const q of fant) corredor(q.s, q.color, q.tipus === 'jo' ? 'La teva marca' : q.nom, .62); corredor(s, '#fff', '', 1, true); }
   pols = pols.filter(q => q[4]-- > 0); for (const q of pols) { q[0] += q[2]; q[1] += q[3]; g.globalAlpha = q[4] / 24; r4(q[0], q[1], 7, 7, q[5]); } g.globalAlpha = 1;
   g.restore();
   if (mode === 'corre') { const y = vh - 14, w = vw - 40; r4(20, y, w, 5, TINTA); const p = (q, c, m) => { g.fillStyle = c; g.strokeStyle = TINTA; g.lineWidth = 2; g.beginPath(); g.arc(20 + w * Math.min(1, Math.max(0, q.x / circ.fi)), y + 2, m, 0, 7); g.fill(); g.stroke(); }; for (const q of fant) p(q.s, q.color, 6); p(s, '#d9263d', 9); }
 }
-function mida() { const w = innerWidth, h = innerHeight, q = Math.min(devicePixelRatio || 1, 2); e1 = Math.min(w / 620, h / 520); e1 = Math.max(e1, w / 1500); vw = w / e1; vh = h / e1; cv.width = Math.round(w * q); cv.height = Math.round(h * q); pinta(); }
+function mida() { const w = innerWidth, h = innerHeight, q = Math.min(devicePixelRatio || 1, 2); e1 = Math.min(w / 620, h / 520); e1 = Math.max(e1, w / 1500) * (MONS[circ.mon] ? MONS[circ.mon].zoom : 1); vw = w / e1; vh = h / e1; cv.width = Math.round(w * q); cv.height = Math.round(h * q); pinta(); }
 addEventListener('resize', mida);
 let abans = 0, acum = 0;
 function bucle(t) { acum = Math.min(acum + t - abans, 100); abans = t; while (acum >= 1000 / 60) { acum -= 1000 / 60; tic(); } pinta(); requestAnimationFrame(bucle); }
