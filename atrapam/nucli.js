@@ -20,6 +20,12 @@ const TEMES = [
 // Cada dia toca un món diferent; quan torna un món, porta una altra variant.
 const ORDRE = ['selva', 'terrats', 'mar', 'espai', 'esqui'], monDe = dia => ORDRE[dia % ORDRE.length];
 const DUR = [0, 1, 2, 1, 0, 2, 1], NIVELLS = ['Suau', 'Mogut', 'Salvatge'], durDe = dia => DUR[dia % 7];   // dos dies de cada set són complicats de veritat
+// Repte del dia: dona una estrella i no toca la física. Torna { text, tipus, n }.
+const ESDEV = { esqui: ['tomb', 'Fes N tombarelles netes'], mar: ['anella', 'Passa per N anelles'], selva: ['anella', 'Passa per N anelles'], espai: ['impuls', 'Trepitja N turbos'], terrats: ['impuls', 'Trepitja N turbos'] };
+function repteDelDia(c) {
+  const k = c.dia % 3; if (k === 1) { const n = (c.mon === 'esqui' ? 4 : 2) + c.dur; return { tipus: 'cops', n, text: `Arriba amb ${n} ensopegad${n > 1 ? 'es' : 'a'} com a màxim` }; } if (k === 2) return { tipus: 'gat', n: 1, text: 'Guanya el Gat' };
+  const [tipus, t] = ESDEV[c.mon], hi = tipus === 'tomb' ? 6 : (tipus === 'anella' ? c.anelles : c.impulsos).length, n = Math.max(1, Math.min(8, Math.floor(hi * .5))); return { tipus, n, text: n === 1 ? t.replace('N', '1').replace('tombarelles netes', 'tombarella neta').replace('anelles', 'anella').replace('turbos', 'turbo') : t.replace('N', n) };
+}
 const temaDe = dia => { const m = monDe(dia), l = m === 'terrats' ? TEMES : M[m].temes; return l[Math.floor(dia / ORDRE.length) % l.length]; };
 // terrats [x, ample, dalt] · passeres [x, ample, dalt] (només s'hi cau de dalt) · punxes [x, ample, base] · impulsos [x, y] · molles [x, y] · coloms [x, dalt, baix, període, fase]
 function circuit(dia) {
@@ -144,4 +150,4 @@ function robot(c, k) {
   return { g, tics: s.fi ? s.t : TOPALL };
 }
 const diaAvui = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-if (typeof module !== 'undefined') module.exports = { VERSIO, NIVELLS, durDe, monDe, ORDRE, TEMES, temaDe, circuit, neix, pas, repro, cronometra, xifra, desxifra, creaRepte, llegeixRepte, robots, ROBOTS, TOPALL, diaAvui };
+if (typeof module !== 'undefined') module.exports = { VERSIO, repteDelDia, NIVELLS, durDe, monDe, ORDRE, TEMES, temaDe, circuit, neix, pas, repro, cronometra, xifra, desxifra, creaRepte, llegeixRepte, robots, ROBOTS, TOPALL, diaAvui };

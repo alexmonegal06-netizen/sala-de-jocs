@@ -8,7 +8,21 @@ const DIB = (() => {
   const anella = (g, x, y, t) => { const r = 30 + Math.sin(t * .12) * 2; g.strokeStyle = T; g.lineWidth = 11; g.beginPath(); g.ellipse(x, y, r * .5, r, 0, 0, 7); g.stroke(); g.strokeStyle = '#ffd23f'; g.lineWidth = 6; g.stroke(); };
   const pi = (g, x, y, h) => { rec(g, x - 4, y - 10, 8, 14, '#6b4632'); for (let k = 0; k < 3; k++) { const b = y - 8 - k * h * .26, w = h * (.32 - k * .07); poli(g, [[x - w, b], [x, b - h * .42], [x + w, b]], '#2f6b5b'); poli(g, [[x - w * .45, b - h * .23], [x, b - h * .42], [x + w * .45, b - h * .23]], '#fff'); } };
 
+  // Barrets: x, y = centre de dalt del cap. El dia de Nadal i voltants, sempre el de Pare Noel.
+  const BARRETS = [
+    ['Barret de copa', (g, x, y) => { rec(g, x - 16, y - 3, 32, 6, T); rec(g, x - 10, y - 21, 20, 20, T); rec(g, x - 10, y - 9, 20, 5, '#d9263d'); }],
+    ['Corona', (g, x, y) => poli(g, [[x - 13, y + 2], [x - 15, y - 14], [x - 6, y - 6], [x, y - 18], [x + 6, y - 6], [x + 15, y - 14], [x + 13, y + 2]], '#ffd23f', 3)],
+    ['Gorra amb hèlix', (g, x, y, t) => { g.fillStyle = '#2f6fed'; g.strokeStyle = T; g.lineWidth = 3; g.beginPath(); g.arc(x, y + 2, 13, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); rec(g, x - 1.5, y - 18, 3, 8, T); const w = Math.abs(Math.cos(t * .5)) * 15 + 2; rec(g, x - w, y - 20, w * 2, 5, '#ff5a4f'); }],
+    ['Barret de festa', (g, x, y) => { poli(g, [[x - 11, y + 2], [x + 1, y - 25], [x + 12, y + 2]], '#3bceac', 3); bola(g, x + 1, y - 25, 5, '#ffd23f', 2); bola(g, x - 1, y - 6, 3, '#fff'); bola(g, x + 4, y - 12, 2.5, '#fff'); }],
+    ['Barret de vaquer', (g, x, y) => { poli(g, [[x - 11, y], [x - 9, y - 15], [x, y - 11], [x + 9, y - 15], [x + 11, y]], '#a8683a', 3); poli(g, [[x - 23, y - 5], [x - 12, y], [x + 12, y], [x + 23, y - 5], [x + 14, y + 5], [x - 14, y + 5]], '#a8683a', 3); }],
+    ['Cresta punk', (g, x, y) => { for (let k = 0; k < 5; k++) poli(g, [[x - 13 + k * 5, y + 2], [x - 12 + k * 5, y - 15 - (k === 2 ? 5 : 0)], [x - 6 + k * 5, y + 2]], '#8fd14f', 2); }],
+    ['Barret de cuiner', (g, x, y) => { bola(g, x - 9, y - 14, 8, '#fff', 3); bola(g, x + 9, y - 14, 8, '#fff', 3); bola(g, x, y - 18, 9, '#fff', 3); rec(g, x - 12, y - 14, 24, 13, '#fff'); g.strokeStyle = T; g.lineWidth = 3; g.strokeRect(x - 12, y - 5, 24, 7); rec(g, x - 11, y - 4, 22, 5, '#fff'); }],
+  ];
+  const NOEL = ['Barret de Pare Noel', (g, x, y) => { poli(g, [[x - 12, y], [x - 2, y - 21], [x - 19, y - 14], [x - 23, y - 8], [x - 15, y - 7]], '#d9263d', 3); poli(g, [[x - 12, y], [x - 2, y - 21], [x + 12, y]], '#d9263d', 3); bola(g, x - 22, y - 7, 5, '#fff', 2); g.fillStyle = '#fff'; g.strokeStyle = T; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x - 15, y - 3, 30, 8, 4); g.fill(); g.stroke(); }];
+  const barret = dia => { const q = new Date(dia * 864e5), m = q.getUTCMonth(), z = q.getUTCDate(); return (m === 11 && z >= 18) || (m === 0 && z <= 6) ? NOEL : BARRETS[dia % BARRETS.length]; };
+
   return {
+    barret,
     esqui: {
       bandera: 1, y: s => s.y + 40, alt: .5,
       fons(g, v) { rec(g, 0, 0, v.w, v.h, '#a9d8ee'); bola(g, v.w * .2, v.h * .17, 32, '#fff3c4'); serra(g, v, .06, v.b * .62, 320, 230, '#7fb4d6', '#fff'); serra(g, v, .16, v.b * .8, 220, 130, '#5f97bf', '#e8f5fb'); },

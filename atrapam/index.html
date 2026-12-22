@@ -125,14 +125,17 @@ setInterval(() => { if (!document.hidden && (mode === 'menu' || mode === 'final'
 document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'menu') { if (dia < AVUI() && !repte) posaDia(AVUI()); actualitza(); } });
 
 // ---------- Cursa ----------
-let mode = 'menu', s = neix(circ), fant = [], compte = 0, premut = false, grava = [], ultim = 0, abansP = false, cam = [0, -200], pols = [], demo = null, repte = null, prova = false, final = null, espera = 0;
+let mode = 'menu', s = neix(circ), fant = [], compte = 0, premut = false, grava = [], ultim = 0, abansP = false, cam = [0, -200], pols = [], demo = null, repte = null, prova = false, compta = {}, final = null, espera = 0;
 function posaDia(k) { dia = k; circ = circuit(k); delGrup = []; estatGrup = ''; demo = null; s = neix(circ); fant = []; mida(); }
 function comenca(p = false) {
-  prova = p === true;
+  prova = p === true; compta = {};
   mode = 'corre'; document.body.className = 'corre'; $('#capa').className = ''; s = neix(circ); grava = []; ultim = 0; abansP = premut = false; pols = [];
   fant = (prova ? [] : rivals()).map(q => ({ ...q, s: neix(circ), b: repro(q.g) })); compte = 100; cam = [-120, -260]; document.activeElement?.blur();
 }
 const com = () => circ.mon === 'terrats' ? (Aparell.tactil ? 'Toca' : 'Prem espai') + ' per saltar. Si ho tornes a fer a l’aire, saltes més amunt.' : MONS[circ.mon].com[Aparell.tactil ? 0 : 1];
+const estrelles = () => Object.keys(d.estrelles || {}).length;
+const ambRepte = () => !lliure() && !prova;
+function haFetRepte(r, t) { return r.tipus === 'cops' ? (compta.cop || 0) + (compta.cau || 0) <= r.n : r.tipus === 'gat' ? t < robotsAvui()[1].tics : (compta[r.tipus] || 0) >= r.n; }
 function posicio() { return 1 + fant.filter(q => q.s.fi ? !s.fi || q.tics < s.t : q.s.x > s.x).length; }
 function tic() {
   if (mode === 'menu') {                              // de fons, un robot ensenya el circuit
@@ -148,15 +151,21 @@ function tic() {
   if (final) { if (--espera <= 0) mostraFinal(); return; }
   if (premut !== abansP) { grava.push(s.t - ultim); ultim = s.t; abansP = premut; }
   const v = s.v, ev = pas(circ, s, premut);
-  if (ev) { so(...SONS[ev]); if (ev === 'cop' || ev === 'cau') try { navigator.vibrate?.(40); } catch (e) {} if (ev !== 'fi') for (let k = 0; k < 7; k++) pols.push([s.x + 6, s.y + 32, -Math.random() * 3, -Math.random() * 3, 24, ev === 'impuls' ? '#ffd23f' : '#fff']); }
+  if (ev) { compta[ev] = (compta[ev] || 0) + 1; so(...SONS[ev]); if (ev === 'cop' || ev === 'cau') try { navigator.vibrate?.(40); } catch (e) {} if (ev !== 'fi') for (let k = 0; k < 7; k++) pols.push([s.x + 6, s.y + 32, -Math.random() * 3, -Math.random() * 3, 24, ev === 'impuls' ? '#ffd23f' : '#fff']); }
   mouCam(s);
   if (s.t % 6 === 0) $('#temps').innerHTML = segons(s.t) + (prova ? '<small>Prova</small>' : fant.length ? `<small>${posicio()}${['r', 'n', 'r', 't'][posicio() - 1] || 'è'} de ${fant.length + 1}</small>` : '');
   if (s.fi) acaba(); else if (s.t >= TOPALL) menu();
 }
 function acaba() {
   if (prova) { final = { t: s.t, prova }; espera = 45; return; }
+  let estel = '';
+  if (ambRepte()) {
+    const r = repteDelDia(circ), fet = haFetRepte(r, s.t), ja = d.estrelles && d.estrelles[dia];
+    if (fet && !ja) { d.estrelles = { ...d.estrelles, [dia]: 1 }; guarda(); estel = `<b>★ Repte aconseguit!</b> Ja tens ${estrelles()} ${estrelles() === 1 ? 'estrella' : 'estrelles'}.`; }
+    else if (!ja) estel = `☆ ${r.text}${r.tipus === 'gat' ? '' : `: n’has fet ${r.tipus === 'cops' ? (compta.cop || 0) + (compta.cau || 0) : compta[r.tipus] || 0}`}.`;
+  }
   const jo = meva(), pos = posicio(), millor = !jo || s.t < jo.tics;
-  final = { t: s.t, abans: jo && jo.tics, millor, pos, rivals: fant.filter(q => q.tipus !== 'jo') }; espera = 45; $('#temps').innerHTML = segons(s.t);
+  final = { t: s.t, estel, abans: jo && jo.tics, millor, pos, rivals: fant.filter(q => q.tipus !== 'jo') }; espera = 45; $('#temps').innerHTML = segons(s.t);
   if (millor) { lloc(dia).dies[dia] = { r: xifra(grava), t: s.t, env: [] }; guarda(); }
 }
 function mouCam(q) { cam[0] += (q.x + q.v * 16 - cam[0]) * .12; const D = DIB[circ.mon], y = D ? D.y(q) : Math.min(q.y, 200); cam[1] += (y - cam[1]) * (D ? .16 : .07); }
@@ -174,6 +183,7 @@ function menu() {
   <div id="refresc"></div><p>Cursa lliure: no compta per a la del dia.</p><button data-a="avui">Cursa del dia</button>`); refresca(); return; }
   capa('menu', `<h1>Atrapa’m</h1>${repte ? `<p><b>${net(repte)} et repta!</b></p>` : ''}
   <p class="tema"><small>Cursa ${nomDia(dia)} · ${NOMS[circ.mon]} · ${NIVELLS[circ.dur]}</small><b>${circ.tema.nom}</b>${circ.tema.text}<br>${com()}</p>
+  <p>${d.estrelles && d.estrelles[dia] ? '★ Repte fet:' : '☆ Repte:'} <b>${repteDelDia(circ).text}</b>.<br>${DIB.barret(dia)[0]} per a tothom.${estrelles() ? ` Tens ${estrelles()} ★` : ''}</p>
   <button class="gran" data-a="corre">Corre</button><div class="fila"><button data-a="prova">Cursa de prova</button><button data-a="lliures">Curses lliures</button></div><div id="refresc"></div>
   <div class="fila">${dia !== AVUI() ? '<button data-a="avui">Circuit d’avui</button>' : ''}<button data-a="so">So: ${d.so ? 'sí' : 'no'}</button><a class="enllac" href="../index.html">Tots els jocs</a></div>`); refresca();
 }
@@ -183,7 +193,7 @@ function mostraFinal() {
   const f = final, guanyats = f.rivals.filter(q => q.tics > f.t), davant = f.rivals.filter(q => q.tics <= f.t).sort((a, b) => b.tics - a.tics)[0];
   const frase = davant ? `T’ha faltat ${segons(f.t - davant.tics)} per atrapar ${net(davant.nom)}.` : guanyats.length ? `Has atrapat ${guanyats.length > 1 ? 'tothom' : net(guanyats[0].nom)}!` : 'Bona cursa!';
   final = null;
-  capa('final', `<h1>${segons(f.t)}</h1><p>${frase} ${f.abans ? f.millor ? `Has baixat ${segons(f.abans - f.t)} la teva marca.` : `La teva millor marca és ${segons(f.abans)}.` : ''}</p>
+  capa('final', `<h1>${segons(f.t)}</h1><p>${frase} ${f.abans ? f.millor ? `Has baixat ${segons(f.abans - f.t)} la teva marca.` : `La teva millor marca és ${segons(f.abans)}.` : ''}</p>${f.estel ? `<p class="tema">${f.estel}</p>` : ''}
   <button class="gran" data-a="corre">Torna-hi</button><div id="refresc"></div>${dia === AVUI() ? `<p>Demà: <b>${NOMS[monDe(dia + 1)]} · ${temaDe(dia + 1).nom}</b>, ${NIVELLS[durDe(dia + 1)].toLowerCase()}.</p>` : ''}<button data-a="menu">Menú</button>`); refresca(); actualitza();
 }
 // Un sol formulari per a noms; en acabar, fa el que calgui.
@@ -259,7 +269,7 @@ function corredor(q, color, nom, alfa, moc) {
   if (m === 'espai' && q.g < 0) g.scale(1, -1);
   if (m === 'esqui') { const p = q.terra ? Math.atan(MONS.terreny(circ, cx, q.ti).p) : Math.max(-.5, Math.min(.6, q.vy * .04)); if (q.terra) { g.translate(0, 17); g.rotate(p); g.translate(0, -17); if (q.carr) { g.translate(0, 17); g.scale(1.08, 1 - q.carr * .012); g.translate(0, -17); } } else g.rotate(p - q.gir / MONS.VOLTA * Math.PI * 2); }
   if (m === 'mar') g.rotate(q.vy * .07); if (m === 'selva' && !q.terra) g.rotate(Math.max(-.6, Math.min(.6, q.v * -.03 + q.vy * .04)));
-  g.translate(-cx, -cy); cos(q, color, alfa, m); if (moc) mocador(q); g.restore(); g.globalAlpha = alfa;
+  g.translate(-cx, -cy); cos(q, color, alfa, m); if (moc) mocador(q); if (!lliure()) DIB.barret(dia)[1](g, q.x + 14, q.y + (m === 'espai' ? -8 : 1), q.t); g.restore(); g.globalAlpha = alfa;
   if (nom) { const { x, y } = q; g.font = '600 15px Rubik,system-ui'; g.textAlign = 'center'; const w = g.measureText(nom).width; g.fillStyle = '#fff6e9'; g.fillRect(x + 13 - w / 2 - 5, y - 32, w + 10, 20); g.fillStyle = TINTA; g.fillText(nom, x + 13, y - 17); }
   g.globalAlpha = 1;
 }
