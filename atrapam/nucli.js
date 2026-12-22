@@ -5,10 +5,22 @@ const VERSIO = 1, W = 26, H = 34, CORRE = 6, ACC = .15, GRAV = .62, SALT = 11.5,
 
 // ---------- Circuit ----------
 function atzar(llavor) { let l = llavor | 0; return () => { l = (l + 0x6D2B79F5) | 0; let t = Math.imul(l ^ l >>> 15, 1 | l); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// Cada dia té una cosa especial: trossos que surten més i, a vegades, una regla que canvia. Surten tots abans de repetir-se.
+const TEMES = [
+  { nom: 'Festa de molles', text: 'Molles per tot arreu: aterra-hi i vola.', mes: ['tendal', 'tendal', 'tendal'] },
+  { nom: 'Invasió de coloms', text: 'Pugen i baixen sense parar. Calcula bé el salt.', mes: ['coloms', 'coloms', 'coloms'] },
+  { nom: 'Gravetat de lluna', text: 'Avui peses menys: els salts són molt més llargs.', grav: .44, hora: 2 },
+  { nom: 'Autopista', text: 'Ple de fletxes. Encadena-les i no frenis.', mes: ['volada', 'volada', 'drecera'] },
+  { nom: 'Triple salt', text: 'Avui pots saltar tres cops abans d’aterrar.', salts: 3 },
+  { nom: 'Bosc d’antenes', text: 'Moltes antenes i poc espai per aterrar.', mes: ['antenes', 'antenes', 'drecera'] },
+  { nom: 'Vent de cua', text: 'El vent t’empeny: corres més de pressa.', corre: 7, hora: 0 },
+  { nom: 'Ciutat trencada', text: 'Forats i més forats. No badis.', mes: ['salts', 'salts', 'graons'] },
+];
+const temaDe = dia => TEMES[dia * 3 % TEMES.length];
 // terrats [x, ample, dalt] · passeres [x, ample, dalt] (només s'hi cau de dalt) · punxes [x, ample, base] · impulsos [x, y] · molles [x, y] · coloms [x, dalt, baix, període, fase]
 function circuit(dia) {
   const r = atzar(Math.imul(dia, 7919) + VERSIO), ent = (a, b) => a + Math.floor(r() * (b - a + 1));
-  const c = { dia, terrats: [], passeres: [], punxes: [], impulsos: [], molles: [], coloms: [], fi: 0 };
+  const tema = temaDe(dia), c = { dia, tema, grav: tema.grav || GRAV, corre: tema.corre || CORRE, nsalts: tema.salts || 2, terrats: [], passeres: [], punxes: [], impulsos: [], molles: [], coloms: [], fi: 0 };
   let x = 0, y = 0;
   const terrat = (ample, ny = y) => { y = Math.max(-360, Math.min(160, ny)); c.terrats.push([x, ample, y]); const x0 = x; x += ample; return x0; };
   const puja = (a, b) => { const d = ent(a, b); return y - d < -340 ? y + d : y + d > 150 ? y - d : r() < .5 ? y - d : y + d; };
@@ -21,7 +33,7 @@ function circuit(dia) {
     tendal() { x += ent(80, 120); terrat(ent(280, 360), y < -120 ? y + 120 : y); c.molles.push([x - 80, y]); terrat(ent(300, 420), y - ent(170, 195)); c.impulsos.push([x - 200, y]); x += ent(120, 200); terrat(ent(260, 340), y + ent(90, 160)); },
     coloms(f) { x += ent(90, 130); const n = f > .5 ? 3 : 2, x0 = terrat(240 + n * 280, puja(0, 40)); for (let k = 0; k < n; k++) c.coloms.push([x0 + 260 + k * 280, y - ent(120, 150), y - 22, ent(100, 160), ent(0, 99)]); },
   };
-  const noms = Object.keys(TROSSOS); let bossa = [];
+  const noms = [...Object.keys(TROSSOS), ...(tema.mes || [])]; let bossa = [];
   terrat(620, 0);
   while (x < 10200) {
     if (!bossa.length) { bossa = noms.slice(); for (let k = bossa.length; --k > 0;) { const j = ent(0, k); [bossa[k], bossa[j]] = [bossa[j], bossa[k]]; } }
@@ -44,11 +56,11 @@ function pas(c, s, prem) {
   if (clic) s.net = 6;                              // un toc una mica abans d'aterrar també compta
   if (s.net) {
     if (s.terra || s.paret || s.air < 6) { s.vy = -SALT; s.terra = s.paret = false; s.air = 99; s.salts = 1; s.net = 0; ev = 'salt'; }
-    else if (clic && s.salts < 2) { s.vy = -SALT2; s.salts = 2; s.net = 0; ev = 'salt2'; }
+    else if (clic && s.salts < c.nsalts) { s.vy = -SALT2; s.salts++; s.net = 0; ev = 'salt2'; }
     else s.net--;
   }
   if (!prem && s.vy < -4 && !s.vola) s.vy = -4;      // deixar anar aviat fa un salt més baix
-  if (s.v < CORRE) s.v = Math.min(CORRE, s.v + ACC); else if (s.v > CORRE) s.v = Math.max(CORRE, s.v - (s.terra ? .035 : .008));
+  if (s.v < c.corre) s.v = Math.min(c.corre, s.v + ACC); else if (s.v > c.corre) s.v = Math.max(c.corre, s.v - (s.terra ? .035 : .008));
   // Horitzontal: una paret t'atura, però des d'allà pots tornar a saltar.
   const dreta = s.x + W; s.x += s.v; s.paret = false;
   while (s.ti < c.terrats.length - 1 && c.terrats[s.ti][0] + c.terrats[s.ti][1] <= s.x) s.ti++;
@@ -60,7 +72,7 @@ function pas(c, s, prem) {
     }
   }
   // Vertical
-  const peus = s.y + H; s.vy = Math.min(s.vy + GRAV, 14); if (s.paret && s.vy > 3) s.vy = 3; s.y += s.vy;
+  const peus = s.y + H; s.vy = Math.min(s.vy + c.grav, 14); if (s.paret && s.vy > 3) s.vy = 3; s.y += s.vy;
   const abans = s.terra; s.terra = false; if (s.vy >= 0) s.vola = false;
   if (s.vy >= 0) {
     const cauA = ([tx, a, ty]) => { if (s.x + W > tx && s.x < tx + a && peus <= ty + .01 && s.y + H >= ty) { s.y = ty - H; s.vy = 0; s.terra = true; s.salts = 0; s.air = 0; } };
@@ -69,7 +81,7 @@ function pas(c, s, prem) {
   }
   if (!s.terra) { s.air = (s.air || 0) + 1; if (s.air > 6 && !s.salts) s.salts = 1; }
   const toca = (x, y, w, h) => s.x + W > x && s.x < x + w && s.y + H > y && s.y < y + h;
-  for (let k = s.impuls + 1; k < c.impulsos.length && c.impulsos[k][0] < s.x + W; k++) if ( toca(c.impulsos[k][0], c.impulsos[k][1] - 14, 70, 14)) { s.impuls = k; s.v = Math.min(12, Math.max(s.v, CORRE) + 4.5); ev = 'impuls'; }
+  for (let k = s.impuls + 1; k < c.impulsos.length && c.impulsos[k][0] < s.x + W; k++) if ( toca(c.impulsos[k][0], c.impulsos[k][1] - 14, 70, 14)) { s.impuls = k; s.v = Math.min(12, Math.max(s.v, c.corre) + 4.5); ev = 'impuls'; }
   for (const [mx, my] of c.molles) if (mx < s.x + W && s.vy >= 0 && toca(mx, my - 12, 60, 12)) { s.vy = -MOLLA; s.vola = true; s.terra = false; s.salts = 1; s.air = 99; ev = 'molla'; }
   let mal = false;
   if (!s.inv) {
@@ -120,4 +132,4 @@ function robot(c, k) {
   return { g, tics: s.fi ? s.t : TOPALL };
 }
 const diaAvui = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-if (typeof module !== 'undefined') module.exports = { VERSIO, circuit, neix, pas, repro, cronometra, xifra, desxifra, creaRepte, llegeixRepte, robots, ROBOTS, TOPALL, diaAvui };
+if (typeof module !== 'undefined') module.exports = { VERSIO, TEMES, temaDe, circuit, neix, pas, repro, cronometra, xifra, desxifra, creaRepte, llegeixRepte, robots, ROBOTS, TOPALL, diaAvui };
