@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Rueda la letra</title>
+<meta name="description" content="Deu paraules, dues de pista i una lletra prohibida. Per jugar en colla.">
+<meta property="og:title" content="Rueda la letra"><meta property="og:description" content="Deu paraules, dues de pista i una lletra prohibida."><meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icones/icona-192.png"><link rel="apple-touch-icon" href="../icones/icona-180.png">
+<script src="../comu.js"></script>
+<style>
+:root{color-scheme:light;--rosa:#ff9ec4;--tinta:#3b0a2a;--crema:#fff6e6;--verm:#d9252f;--verd:#0b7a6e;--ambre:#ffb400;--l:'Bagel Fat One',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--rosa);color:var(--tinta);font:16px/1.4 Rubik,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:background .4s}
+body.pressa{background:#ff6b5e}
+button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:4px solid var(--tinta);outline-offset:3px}
+h1,h2{font:400 40px/1 var(--l);margin:0}h2{margin-bottom:8px}p{margin:0}
+#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#vis{position:relative;flex:1 1 0;min-height:0;display:grid;place-items:center;overflow:hidden}
+#cos{flex:none;width:100%;max-width:560px;margin:0 auto;padding:12px 18px 18px;display:flex;flex-direction:column;gap:12px}
+#roda{position:relative;width:min(92vw,100%);aspect-ratio:1;max-height:96%;touch-action:none;cursor:grab}
+#roda svg{width:100%;height:100%;display:block;overflow:visible}
+#vis{grid-template-rows:100%}#dial{display:none;height:96%;max-width:96%;aspect-ratio:1}#dial svg{width:100%;height:100%;display:block}
+[data-f=menu] #vis{flex:1 1 0;place-items:end center}[data-f=menu] #roda{position:absolute;bottom:6px;width:min(130vw,560px);max-height:none;cursor:default}
+[data-f=llista] #vis,[data-f=res] #vis,[data-f=final] #vis{display:none}
+[data-f=llista] #cos,[data-f=res] #cos,[data-f=final] #cos{height:100%;flex:1 1 0;min-height:0}
+[data-f=joc] #roda{display:none}[data-f=joc] #dial{display:block}
+[data-f=joc] #vis{flex:0 0 32dvh;padding-top:8px}[data-f=joc] #cos{flex:1 1 0;min-height:0}
+.seg{display:flex;gap:6px;background:#ffffff59;border-radius:14px;padding:5px}
+.seg button{flex:1;min-height:42px;border-radius:10px;font-weight:600}.seg button[aria-pressed=true]{background:var(--tinta);color:var(--crema)}
+.fila{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}.fila>span{font-weight:600}
+.gran{min-height:58px;border-radius:16px;background:var(--tinta);color:var(--crema);font:400 24px/1.1 var(--l);padding:8px 18px;box-shadow:0 5px 0 #0003}
+.gran:active,.accio button:active{transform:translateY(4px);box-shadow:none}
+.peu{display:flex;justify-content:space-between;gap:12px;align-items:center}.peu>*{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;font-weight:600}
+.eq{display:inline-flex;align-items:center;gap:8px;font-weight:800}.eq i{width:18px;height:18px;border-radius:50%;background:var(--c);border:3px solid var(--tinta)}
+.surt{display:flex;align-items:center;gap:16px;text-align:left}
+.lletra{flex:none;width:84px;height:84px;border-radius:50%;background:var(--crema);display:grid;place-items:center;font:800 50px/1 Rubik,sans-serif;position:relative;border:6px solid var(--verm);animation:cau .35s cubic-bezier(.2,1.6,.4,1)}
+.lletra::after{content:"";position:absolute;inset:0;margin:auto;width:100%;height:6px;background:var(--verm);transform:rotate(-45deg)}.lletra.lliure{border-color:var(--verd)}.lletra.lliure::after{display:none}
+@keyframes cau{from{transform:scale(0)}}
+ol,ul{list-style:none;margin:0;padding:0}
+.mots{flex:1 1 0;min-height:0;overflow:auto;display:grid;grid-auto-rows:minmax(44px,1fr);gap:6px}
+.mots button{width:100%;height:100%;background:var(--crema);border-radius:12px;padding:4px 14px;display:flex;align-items:center;gap:10px;text-align:left;font-weight:800;font-size:18px;line-height:1.15}
+.mots small{margin-left:auto;font-weight:400;font-size:14px;text-align:right;opacity:.8}
+.mots .nou{animation:gira .35s}@keyframes gira{from{transform:rotateX(90deg)}}
+.mots .no{background:#ffffff66}.mots .no b{text-decoration:line-through;font-weight:600}.mots svg{flex:none;width:22px;height:22px}
+.dalt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rod{width:48px;height:48px;border-radius:50%;background:#ffffff59;display:grid;place-items:center;flex:none}.rod svg{width:24px;height:24px}.rod:disabled{opacity:.35}
+.pro{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;background:var(--crema);border-radius:99px;padding:6px 16px;font-weight:800;min-height:44px}.pro b{font:800 26px/1 Rubik,sans-serif;color:var(--verm)}
+#carta{flex:1 1 0;min-height:90px;background:var(--crema);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 16px;box-shadow:0 6px 0 #0002;overflow:hidden}
+#carta small{font-size:16px;font-weight:600;opacity:.8}#mot{font:400 64px/1.02 var(--l);width:100%}
+.surtbe{animation:sbe .16s forwards}.surtpas{animation:spa .16s forwards}.surttrampa{animation:str .16s forwards}.entra{animation:ent .18s}
+@keyframes sbe{to{transform:translateX(70%) rotate(8deg);opacity:0}}@keyframes spa{to{transform:translateX(-70%) rotate(-8deg);opacity:0}}@keyframes str{to{transform:translateY(60%);opacity:0}}@keyframes ent{from{transform:scale(.8);opacity:0}}
+.accio{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.accio button{min-height:74px;border-radius:18px;font:400 24px/1.05 var(--l);box-shadow:0 5px 0 #0003;padding:6px}
+.accio .pas{background:var(--ambre)}.accio .be{background:var(--verd);color:var(--crema)}.accio .tr{grid-column:1/-1;min-height:46px;font:600 16px/1.2 Rubik,sans-serif;background:#ffffff59;box-shadow:none}
+kbd{font:600 14px Rubik,sans-serif;opacity:.85;display:block;margin-top:4px}.tactil kbd{display:none}
+#pausa{position:fixed;inset:0;background:var(--rosa);display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;z-index:5}#pausa[hidden]{display:none}
+.nota{font:400 84px/.9 var(--l)}.taula{display:grid;gap:8px;align-content:center;flex:1 1 0}
+.taula li{display:flex;align-items:center;gap:12px;background:var(--crema);border-radius:16px;padding:10px 16px;font-size:18px}.taula li b{margin-left:auto;font:400 34px/1 var(--l)}.taula li:first-child{background:var(--ambre)}
+@media (max-height:600px) and (orientation:portrait){h1{font-size:32px}#cos{gap:8px}}
+@media (min-width:640px) and (orientation:landscape){
+#app{flex-direction:row;align-items:center;justify-content:center}#vis,[data-f=menu] #vis{flex:1 1 50%;height:100%;place-items:center}
+#roda{width:auto;height:min(92dvh,46vw);max-height:none}[data-f=menu] #roda{position:absolute;inset:auto;width:auto;height:min(116dvh,58vw);left:auto;right:4%}
+#cos{flex:1 1 50%;margin:0;max-width:600px;padding:16px 28px;max-height:100%;overflow:auto}
+[data-f=joc] #vis{flex:0 1 40%;padding:0}#dial{height:auto;width:min(80dvh,92%)}[data-f=joc] #cos{height:100%;max-width:760px;justify-content:center}#carta{max-height:380px}
+[data-f=llista] #cos,[data-f=res] #cos,[data-f=final] #cos{max-width:860px;height:100%;flex:1 1 auto}.mots{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(40px,76px));align-content:safe center}
+h1{font-size:clamp(34px,5vw,64px)}}
+@media (max-height:480px) and (orientation:landscape){#cos{gap:7px;padding:8px 18px}.gran{min-height:46px;font-size:20px}.seg button{min-height:36px}.accio button{min-height:58px}.accio .tr{min-height:40px}h1{font-size:30px}h2{font-size:26px}.peu>*{min-height:36px}.nota{font-size:52px}.mots{grid-template-rows:repeat(5,minmax(32px,1fr));gap:5px 6px}.rod{width:44px;height:44px}[data-f=menu] .lema{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" data-f="menu">
+  <div id="vis"><div id="roda"></div><div id="dial"></div></div>
+  <div id="cos"></div>
+</main>
+<div id="pausa" hidden></div>
+<script src="nucli.js"></script>
+<script src="paraules.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), app = $('#app'), cos = $('#cos'), CLAU = 'rueda-v1', RONDES = 3;
+const TX = {
+  ca: { lema: 'Fes endevinar deu paraules amb només <b>dues paraules de pista</b>. I sense la lletra que surti a la roda.', idioma: 'Paraules', dif: 'Dificultat', difs: ['Fàcil', 'Mitjà', 'Difícil'], equips: 'Equips', juga: 'Juga', so: ['So: no', 'So: sí'], tots: 'Tots els jocs', noms: ['Equip vermell', 'Equip verd', 'Equip groc', 'Equip blanc'], ronda: (r, t) => `Ronda ${r} de ${t}`, gira: 'Gira la roda', giraPeu: 'La lletra que surti no es podrà fer servir.', empeny: ['Empeny la roda amb el ratolí o prem Espai.', 'Empeny la roda amb el dit.'], pro: l => `Prohibida la ${l}`, proPeu: 'No pot sortir enlloc de les dues pistes.', lliure: 'Lletra lliure!', lliurePeu: 'Aquest torn, digues el que vulguis.', veure: 'Ensenya’m les paraules', nomes: ['Que només miri la pantalla qui dona les pistes.', 'Passeu el mòbil a qui dona les pistes. Ningú més no pot mirar.'], llista: 'Les teves deu', canvi: n => n ? `El temps encara no corre. No en coneixes alguna? Toca-la i la canvio (${n}).` : 'El temps encara no corre. Ja no queden canvis.', comenca: 'Comença', pas: 'Pas', be: 'Encertada', tr: 'Trampa: ha dit massa', sense: 'Sense la', lliureC: 'Lletra lliure', pausa: 'Pausa', segueix: 'Segueix', surt: 'Deixa la partida', temps: 'Temps!', fet: 'Llista feta!', totes: 'Totes deu!', corr: 'Toca una paraula si cal corregir-la.', mes: 'Deu més', seguent: e => `Torn: ${e}`, final: 'Resultat final', rec: n => `El teu rècord: ${n} de 10`, nou: 'Rècord nou!', sobren: s => `Han sobrat ${s} s`, guanya: e => `Guanya l’${e.toLowerCase()}`, empat: 'Empat!', altra: 'Una altra partida', menu: 'Menú', desfes: 'Desfés', sumen: (e, n) => `${e}: ${n} en total` },
+  es: { lema: 'Haz adivinar diez palabras con solo <b>dos palabras de pista</b>. Y sin la letra que salga en la rueda.', idioma: 'Palabras', dif: 'Dificultad', difs: ['Fácil', 'Medio', 'Difícil'], equips: 'Equipos', juga: 'Jugar', so: ['Sonido: no', 'Sonido: sí'], tots: 'Todos los juegos', noms: ['Equipo rojo', 'Equipo verde', 'Equipo amarillo', 'Equipo blanco'], ronda: (r, t) => `Ronda ${r} de ${t}`, gira: 'Gira la rueda', giraPeu: 'La letra que salga no se podrá usar.', empeny: ['Empuja la rueda con el ratón o pulsa Espacio.', 'Empuja la rueda con el dedo.'], pro: l => `Prohibida la ${l}`, proPeu: 'No puede salir en ninguna de las dos pistas.', lliure: '¡Letra libre!', lliurePeu: 'Este turno, di lo que quieras.', veure: 'Enséñame las palabras', nomes: ['Que solo mire la pantalla quien da las pistas.', 'Pasad el móvil a quien da las pistas. Nadie más puede mirar.'], llista: 'Tus diez', canvi: n => n ? `El tiempo aún no corre. ¿No conoces alguna? Tócala y la cambio (${n}).` : 'El tiempo aún no corre. Ya no quedan cambios.', comenca: 'Empezar', pas: 'Paso', be: 'Acertada', tr: 'Trampa: ha dicho de más', sense: 'Sin la', lliureC: 'Letra libre', pausa: 'Pausa', segueix: 'Seguir', surt: 'Dejar la partida', temps: '¡Tiempo!', fet: '¡Lista hecha!', totes: '¡Las diez!', corr: 'Toca una palabra si hay que corregirla.', mes: 'Diez más', seguent: e => `Turno: ${e}`, final: 'Resultado final', rec: n => `Tu récord: ${n} de 10`, nou: '¡Récord nuevo!', sobren: s => `Han sobrado ${s} s`, guanya: e => `Gana el ${e.toLowerCase()}`, empat: '¡Empate!', altra: 'Otra partida', menu: 'Menú', desfes: 'Deshacer', sumen: (e, n) => `${e}: ${n} en total` },
+};
+const COL = ['#d9252f', '#0b7a6e', '#ffb400', '#fff6e6'];
+let d; try { d = JSON.parse(localStorage.getItem(CLAU)) || {}; } catch (e) { d = {}; }
+d = { ll: 'ca', dif: 1, eq: 2, so: true, sortides: [], rec: {}, ...d };
+const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify(d)); } catch (e) {} };
+const sortides = new Set(d.sortides), t = () => TX[d.ll], mot = p => p[d.ll];
+const treu = (n, fora) => { const r = Rueda.treu(PARAULES, d.dif, n, sortides, fora); d.sortides = [...sortides]; desa(); return r; };
+
+// --- So i pantalla encesa ---
+let ac; const nota = (a, b, s, tipus = 'triangle', v = .08, quan = 0) => { if (!d.so) return; try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), z = ac.currentTime + quan; o.type = tipus; o.frequency.setValueAtTime(a, z); o.frequency.exponentialRampToValueAtTime(b, z + s); g.gain.setValueAtTime(v, z); g.gain.exponentialRampToValueAtTime(.0001, z + s); o.connect(g).connect(ac.destination); o.start(z); o.stop(z + s); } catch (e) {} };
+const SO = { tic: () => nota(1300, 700, .03, 'square', .04), be: () => { nota(660, 670, .1); nota(990, 1000, .18, 'triangle', .08, .08); }, pas: () => nota(330, 240, .14), trampa: () => nota(170, 110, .28, 'sawtooth', .06), cau: () => { nota(440, 450, .1); nota(660, 670, .1, 'triangle', .08, .09); nota(880, 890, .25, 'triangle', .08, .18); }, fi: () => { nota(620, 600, .16, 'square', .05); nota(470, 460, .16, 'square', .05, .17); nota(350, 200, .5, 'square', .05, .34); } };
+let llum; const encen = async v => { try { if (v) llum = await navigator.wakeLock.request('screen'); else if (llum) { llum.release(); llum = null; } } catch (e) {} };
+
+// --- La roda: 12 caselles, es pot empènyer ---
+const pol = (r, g) => [100 + r * Math.sin(g * Math.PI / 180), 100 - r * Math.cos(g * Math.PI / 180)].map(x => x.toFixed(2)).join(' ');
+let ang = 8, vel = 0, gira = false, casella = 0, cop = 0, agafa = null, lletra = '';
+function pintaRoda() {
+  const L = Rueda.LLETRES[d.dif]; let s = '';
+  for (let i = 0; i < 12; i++) { const a = i * 30 - 15; s += `<path d="M100 100L${pol(86, a)}A86 86 0 0 1 ${pol(86, a + 30)}Z" fill="${COL[[0, 3, 1, 2][i % 4]]}"/><text x="100" y="37" transform="rotate(${i * 30} 100 100)" text-anchor="middle" font-family="Rubik,system-ui" font-weight="800" font-size="22" fill="${i % 2 ? '#3b0a2a' : '#fff6e6'}">${L[i]}</text>`; }
+  let p = ''; for (let i = 0; i < 24; i++) { const [x, y] = pol(91.5, i * 15 + 7.5).split(' '); p += `<circle cx="${x}" cy="${y}" r="2.1"/>`; }
+  $('#roda').innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="103" r="97" fill="#0002"/><g id="disc"><circle cx="100" cy="100" r="97" fill="#3b0a2a"/>${s}<g fill="#ffb400">${p}</g><circle cx="100" cy="100" r="22" fill="#3b0a2a"/><circle cx="100" cy="100" r="15" fill="#ff9ec4"/></g><g id="busca"><path d="M88 -3h24l-12 22z" fill="#fff6e6" stroke="#3b0a2a" stroke-width="4" stroke-linejoin="round"/></g></svg>`;
+  posaRoda();
+}
+const mod = (a, b) => ((a % b) + b) % b;
+function posaRoda() { $('#disc').setAttribute('transform', `rotate(${ang.toFixed(2)} 100 100)`); $('#busca').setAttribute('transform', `rotate(${cop.toFixed(1)} 100 4)`); }
+const onCau = () => mod(Math.round(-ang / 30), 12);
+let abans = 0;
+function quadre(ara) {
+  const real = Math.max(0, (ara - abans) / 1000); abans = ara;
+  // La roda avança a passos curts perquè giri igual a tots els aparells; el rellotge, amb el temps de debò.
+  for (let queda = Math.min(1, real); queda > 0; queda -= .02) mouRoda(Math.min(.02, queda));
+  posaRoda();
+  if (joc && !joc.pausa && app.dataset.f === 'joc') corre(real);
+  requestAnimationFrame(quadre);
+}
+function mouRoda(dt) {
+  if (app.dataset.f === 'menu') ang += dt * 9;
+  else if (app.dataset.f === 'roda') {
+    if (gira) {
+      ang += vel * dt; vel *= Math.exp(-.95 * dt); vel -= Math.sign(vel) * Math.min(Math.abs(vel), 26 * dt);
+      if (Math.abs(vel) < 14) { // s'atura al mig de la casella on és
+        const falta = -onCau() * 30 - ang, f = mod(falta + 180, 360) - 180; ang += f * Math.min(1, dt * 7); vel = 0.001;
+        if (Math.abs(f) < .4) { ang += f; gira = false; vel = 0; cau(Rueda.LLETRES[d.dif][onCau()]); }
+      }
+    }
+    const c = onCau(); if (c !== casella) { casella = c; if (gira || agafa) { SO.tic(); cop = -Math.sign(vel || 1) * 22; } }
+    cop *= Math.exp(-14 * dt);
+  }
+}
+const empeny = v => { if (gira || lletra || app.dataset.f !== 'roda') return; vel = v; gira = true; const b = $('[data-a=gira]'); if (b) b.disabled = true; };
+const angleDe = e => { const r = $('#roda').getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+$('#roda').addEventListener('pointerdown', e => { if (app.dataset.f !== 'roda' || gira || lletra) return; agafa = { a: angleDe(e), h: [[e.timeStamp, ang]] }; try { $('#roda').setPointerCapture(e.pointerId); } catch (x) {} });
+$('#roda').addEventListener('pointermove', e => { if (!agafa) return; const a = angleDe(e); ang += mod(a - agafa.a + 180, 360) - 180; agafa.a = a; agafa.h.push([e.timeStamp, ang]); if (agafa.h.length > 6) agafa.h.shift(); });
+const deixa = e => { if (!agafa) return; const h = agafa.h, u = h[h.length - 1], p = h[0], dt = (e.timeStamp - p[0]) / 1000; agafa = null; const v = dt > 0 ? (u[1] - p[1]) / dt : 0; if (Math.abs(v) > 90) empeny(Math.sign(v) * (Math.min(1100, Math.max(420, Math.abs(v))) + Math.random() * 260)); };
+$('#roda').addEventListener('pointerup', deixa); $('#roda').addEventListener('pointercancel', deixa);
+
+// --- Pantalles ---
+let part = null, joc = null, mots = null, canvis = 0, ult = null;
+const eqHtml = i => `<span class="eq" style="--c:${COL[i]}"><i></i>${t().noms[i]}</span>`;
+const va = (f, html) => { app.dataset.f = f; document.body.classList.remove('pressa'); cos.innerHTML = html; cos.scrollTop = 0; };
+const seg = (a, vals, ara) => `<div class="seg">${vals.map(([v, x]) => `<button data-a="${a}" data-v="${v}" aria-pressed="${v == ara}">${x}</button>`).join('')}</div>`;
+function menu() {
+  part = joc = null; gira = false; lletra = ''; encen(false); document.documentElement.lang = d.ll;
+  va('menu', `<h1>Rueda la letra</h1><p class="lema">${t().lema}</p>
+  <div class="fila"><span>${t().idioma}</span>${seg('ll', [['ca', 'Català'], ['es', 'Castellano']], d.ll)}<span>${t().dif}</span>${seg('dif', t().difs.map((x, i) => [i + 1, x]), d.dif)}<span>${t().equips}</span>${seg('eq', [1, 2, 3, 4].map(n => [n, n]), d.eq)}</div>
+  <button class="gran" data-a="juga">${t().juga}</button><div class="peu"><button data-a="so">${t().so[+d.so]}</button><a href="../index.html">${t().tots}</a></div>`);
+  pintaRoda();
+}
+function roda() {
+  lletra = ''; gira = false; vel = 0; joc = null;
+  va('roda', `<div class="dalt">${d.eq > 1 ? eqHtml(part.torn) + `<span>${t().ronda(part.ronda, RONDES)}</span>` : ''}</div><div><h2>${t().gira}</h2><p>${t().giraPeu} ${t().empeny[+Aparell.tactil]}</p></div><button class="gran" data-a="gira">${t().gira}</button>`);
+  pintaRoda();
+}
+function cau(l) {
+  lletra = l; SO.cau(); const ll = l === '★';
+  cos.innerHTML = `<div class="surt"><span class="lletra ${ll ? 'lliure' : ''}">${l}</span><div><h2>${ll ? t().lliure : t().pro(l)}</h2><p>${ll ? t().lliurePeu : t().proPeu}</p></div></div><p>${t().nomes[+Aparell.tactil]}</p><button class="gran" data-a="veure">${t().veure}</button>`;
+}
+function llista(nou = -1) {
+  if (nou < 0) { mots = treu(Rueda.N); canvis = Rueda.CANVIS; }
+  va('llista', `<div class="dalt"><h2>${t().llista}</h2>${proHtml()}</div><p>${t().canvi(canvis)}</p><ol class="mots">${mots.map((p, i) => `<li class="${i === nou ? 'nou' : ''}"><button data-a="canvia" data-v="${i}">${mot(p)}<small>${p.cat[d.ll]}</small></button></li>`).join('')}</ol><button class="gran" data-a="comenca">${t().comenca} · 1:45</button>`);
+}
+const proHtml = () => `<span class="pro">${lletra === '★' ? t().lliureC : `${t().sense} <b>${lletra}</b>`}</span>`;
+const ICO = { pausa: '<path d="M7 5v14M17 5v14"/>', desfes: '<path d="M9 5L4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/>', be: '<path d="M4 13l5 5L20 6"/>', no: '<path d="M6 6l12 12M18 6L6 18"/>' };
+const ico = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
+function comenca() {
+  joc = { torn: Rueda.torn(mots), queda: Rueda.TEMPS, pausa: false, seg: 0, mou: false };
+  va('joc', `<div class="dalt"><button class="rod" data-a="pausa" aria-label="${t().pausa}">${ico('pausa')}</button>${proHtml()}<button class="rod" data-a="desfes" aria-label="${t().desfes}" disabled>${ico('desfes')}</button></div>
+  <div id="carta"><small id="cat"></small><div id="mot"></div></div>
+  <div class="accio"><button class="pas" data-a="pas">${t().pas}<kbd>←</kbd></button><button class="be" data-a="be">${t().be}<kbd>→</kbd></button><button class="tr" data-a="trampa">${t().tr}<kbd style="display:${Aparell.tactil ? 'none' : 'inline'};margin-left:8px">↓</kbd></button></div>`);
+  let s = ''; for (let i = 0; i < 10; i++) s += `<path data-k="${i}" d="M${pol(86, i * 36 + 2.5)}A86 86 0 0 1 ${pol(86, i * 36 + 33.5)}" fill="none" stroke-width="20"/>`;
+  $('#dial').innerHTML = `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="#3b0a2a"/>${s}<circle cx="100" cy="100" r="68" fill="#fff6e6"/><circle id="arc" cx="100" cy="100" r="62" fill="none" stroke="#d9252f" stroke-width="7" stroke-dasharray="389.6" transform="rotate(-90 100 100)"/><text id="hora" x="100" y="117" text-anchor="middle" font-family="Bagel Fat One,system-ui" font-size="46" fill="#3b0a2a"></text></svg>`;
+  encen(true); carta(); corre(0);
+}
+function corre(dt) {
+  joc.queda = Math.max(0, joc.queda - dt); const s = Math.ceil(joc.queda);
+  $('#arc').setAttribute('stroke-dashoffset', (389.6 * (1 - joc.queda / Rueda.TEMPS)).toFixed(1));
+  if (s !== joc.seg) { joc.seg = s; $('#hora').textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; const p = s <= 10; document.body.classList.toggle('pressa', p); if (p && s) SO.tic(); }
+  if (!joc.queda) { SO.fi(); resultat(); }
+}
+function pips() { document.querySelectorAll('#dial [data-k]').forEach((x, i) => x.setAttribute('stroke', { be: '#0fa392', trampa: '#d9252f', pas: '#ffb400', '': '#8a5c79' }[joc.torn.estat[i]])); $('[data-a=desfes]').disabled = !joc.fets; }
+function carta() {
+  const p = mots[joc.torn.ara], m = $('#mot'); $('#cat').textContent = p.cat[d.ll]; m.textContent = mot(p);
+  const c = $('#carta'); let z = Math.min(92, c.clientHeight * .42); m.style.fontSize = z + 'px';
+  while (z > 24 && (m.scrollWidth > m.clientWidth || m.offsetHeight > c.clientHeight - 50)) { z -= 3; m.style.fontSize = z + 'px'; }
+  c.className = ''; void c.offsetWidth; c.className = 'entra'; pips();
+}
+function fes(que) {
+  if (!joc || joc.pausa || joc.mou || app.dataset.f !== 'joc') return;
+  joc.torn.fes(que); joc.fets = (joc.fets || 0) + 1; SO[que](); pips(); joc.mou = true; $('#carta').className = 'surt' + que;
+  const j = joc; setTimeout(() => { if (joc !== j || app.dataset.f !== 'joc') return; j.mou = false; if (j.torn.ara < 0) { SO.cau(); resultat(); } else carta(); }, 170);
+}
+function desfes() { if (!joc || joc.pausa || joc.mou || !joc.fets) return; joc.torn.desfes(); joc.fets--; carta(); }
+function pausa(v) {
+  if (!joc || app.dataset.f !== 'joc') return; joc.pausa = v; const p = $('#pausa'); p.hidden = !v;
+  if (v) { p.innerHTML = `<h2>${t().pausa}</h2><button class="gran" data-a="segueix">${t().segueix}</button><button data-a="menu" style="min-height:44px;text-decoration:underline;font-weight:600">${t().surt}</button>`; }
+}
+const seguent = () => (part.torn + 1) % d.eq, acaba = () => d.eq > 1 && part.torn === d.eq - 1 && part.ronda === RONDES;
+function resultat() {
+  encen(false); const T = joc.torn, n = T.punts, s = T.cua.length ? 0 : Math.floor(joc.queda); joc.sobra = s;
+  const r = d.rec[d.dif] || 0; if (!joc.recAbans) joc.recAbans = [r]; const nou = n > joc.recAbans[0]; d.rec[d.dif] = Math.max(joc.recAbans[0], n); desa();
+  va('res', `<div class="dalt"><div>${d.eq > 1 ? eqHtml(part.torn) : ''}<h2>${n === 10 ? t().totes : T.cua.length ? t().temps : t().fet}</h2><p>${s ? t().sobren(s) + '. ' : ''}${d.eq === 1 ? nou ? t().nou : t().rec(d.rec[d.dif]) : t().sumen(t().noms[part.torn], part.equips[part.torn].punts + n)}</p></div><span class="nota">${n}</span></div>
+  <ol class="mots">${mots.map((p, i) => `<li><button class="${T.estat[i] === 'be' ? '' : 'no'}" data-a="corr" data-v="${i}">${ico(T.estat[i] === 'be' ? 'be' : 'no')}<b>${mot(p)}</b></button></li>`).join('')}</ol><p>${t().corr}</p>
+  <button class="gran" data-a="seguent">${acaba() ? t().final : d.eq > 1 ? t().seguent(t().noms[seguent()]) : t().mes}</button>${d.eq === 1 ? `<div class="peu"><button data-a="menu">${t().menu}</button></div>` : ''}`);
+}
+function endavant() {
+  const e = part.equips[part.torn]; e.punts += joc.torn.punts; e.sobra += joc.sobra;
+  if (acaba()) return final();
+  if (d.eq > 1) { if (part.torn === d.eq - 1) part.ronda++; part.torn = seguent(); }
+  roda();
+}
+function final() {
+  joc = null; const o = Rueda.ordena(part.equips), empat = o[0].punts === o[1].punts && o[0].sobra === o[1].sobra; SO.cau();
+  va('final', `<h1>${empat ? t().empat : t().guanya(t().noms[o[0].i])}</h1><ol class="taula">${o.map(e => `<li>${eqHtml(e.i)}<b>${e.punts}</b></li>`).join('')}</ol><button class="gran" data-a="juga">${t().altra}</button><div class="peu"><button data-a="menu">${t().menu}</button></div>`);
+}
+const A = {
+  ll: v => { d.ll = v; desa(); menu(); }, dif: v => { d.dif = +v; desa(); menu(); }, eq: v => { d.eq = +v; desa(); menu(); }, so: () => { d.so = !d.so; desa(); menu(); },
+  juga: () => { part = { torn: 0, ronda: 1, equips: Array.from({ length: d.eq }, () => ({ punts: 0, sobra: 0 })) }; roda(); },
+  gira: () => empeny(560 + Math.random() * 520), veure: () => llista(),
+  canvia: v => { if (!canvis) return; canvis--; mots[v] = treu(1, mots)[0]; SO.tic(); llista(+v); }, comenca,
+  pas: () => fes('pas'), be: () => fes('be'), trampa: () => fes('trampa'), desfes, pausa: () => pausa(true), segueix: () => pausa(false),
+  corr: v => { const y = $('.mots').scrollTop; joc.torn.corregeix(+v); resultat(); $('.mots').scrollTop = y; }, seguent: endavant, menu: () => { $('#pausa').hidden = true; menu(); },
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const f = app.dataset.f, k = e.key; let a;
+  if (f === 'joc') a = joc.pausa ? { Escape: 'segueix', p: 'segueix', Enter: 'segueix' }[k] : { ArrowRight: 'be', Enter: 'be', ArrowLeft: 'pas', ArrowDown: 'trampa', Backspace: 'desfes', z: 'desfes', Escape: 'pausa', p: 'pausa', ' ': 'pausa' }[k];
+  else if (k === ' ' && f === 'roda') a = lletra ? 'veure' : 'gira';
+  else if (k === 'Enter' && !e.target.closest('button,a')) a = { menu: 'juga', roda: lletra ? 'veure' : 'gira', llista: 'comenca', res: 'seguent', final: 'juga' }[f];
+  else if (k === 'Escape' && f !== 'menu') a = 'menu';
+  if (a) { e.preventDefault(); A[a](); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) pausa(true); });
+addEventListener('resize', () => { if (joc && app.dataset.f === 'joc' && !joc.mou) carta(); });
+if (document.fonts) document.fonts.ready.then(() => { if (joc && app.dataset.f === 'joc') carta(); });
+menu(); requestAnimationFrame(q => { abans = q; quadre(q); });
+}
+</script>
+</body>
+</html>
