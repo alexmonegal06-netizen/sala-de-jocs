@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sala de jocs</title>
-<meta name="claude:search" content="Sala de jocs en català per a mòbil i ordinador en una sola pàgina: Atrapa'm, una cursa nova cada dia contra els fantasmes dels amics; ECO, de plataformes i trencaclosques amb els teus propis ecos; Un sol botó, 30 nivells en què el botó canvia de feina; El talp, de grup amb un traïdor secret; La foto final, de provocar reaccions en cadena fins a clavar una foto; i Tu poses les normes, una cursa per a dos on qui perd afegeix una norma. El menú són grans panells il·lustrats, un per joc, i els controls s'adapten a l'aparell.">
+<meta name="claude:search" content="Sala de jocs en català per a mòbil i ordinador en una sola pàgina: Atrapa'm, una cursa nova cada dia contra els fantasmes dels amics; ECO, de plataformes i trencaclosques amb els teus propis ecos; Un sol botó, 40 nivells en què el botó canvia de feina; El talp, de grup amb un traïdor secret; La foto final, de provocar reaccions en cadena fins a clavar una foto; i Tu poses les normes, una cursa per a dos on qui perd afegeix una norma. El menú són grans panells il·lustrats, un per joc, i els controls s'adapten a l'aparell.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Atrapa'm, ECO, La foto final, Tu poses les normes, Un sol botó i El talp: jocs en català per al mòbil i l'ordinador.">
 <meta name="theme-color" content="#10131c">
@@ -126,7 +126,7 @@ svg{flex:0 0 42%;width:42%;height:100%}div{flex:1;align-self:center;padding:16px
 const llegeix = c => { try { return JSON.parse(localStorage.getItem(c)) || {}; } catch (e) { return {}; } };
 const posa = (j, t) => { document.querySelector(`[data-j=${j}]`).textContent = t; };
 function pinta() {
-  const t = Aparell.tactil, e = Object.keys(llegeix('eco-progres-v1').millor || {}).length, b = (llegeix('un-sol-boto-v1').passats || []).length;
+  const t = Aparell.tactil, e = llegeix('me-myself-echo-v1').obert ?? Object.keys(llegeix('eco-progres-v1').millor || {}).length, b = llegeix('one-weird-button-v1').obert ?? (llegeix('un-sol-boto-v1').passats || []).length;
   const a = (llegeix('atrapam-v2').dies || {})[Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5)];
   posa('atrapam', a ? `Avui: ${(Math.round(a.t / .6) / 100).toFixed(2).replace('.', ',')} s` : t ? 'Mig minut, amb un dit' : 'Mig minut, amb l’espai');
   const f = llegeix('foto-final-v1'), fn = Object.keys(f.passats || {}).length, fd = (f.dies || {})[Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 864e5)];
@@ -134,8 +134,8 @@ function pinta() {
   const q = Object.keys(llegeix('fosques-v1').fet || {}).length;
   posa('fosques', (q ? `${q} de 12 històries` : '12 històries') + ', sol o en colla');
   posa('normes', t ? '2 jugadors, un sol mòbil. O contra el robot' : '2 jugadors, un sol teclat. O contra el robot');
-  posa('eco', (e ? `${e} de 24 nivells` : '24 nivells') + (t ? ', amb el mòbil ajagut' : ', amb teclat'));
-  posa('boto', (b ? `${b} de 30 nivells` : '30 nivells') + (t ? ', tocant la pantalla' : ', amb l’espai'));
+  posa('eco', (e ? `${e} de 32 nivells` : '32 nivells') + (t ? ', amb els polzes' : ', amb teclat'));
+  posa('boto', (b ? `${b} de 40 nivells` : '40 nivells') + (t ? ', tocant la pantalla' : ', amb l’espai'));
   posa('canco', 'Més de 400 cançons de debò, sol o en colla');
   posa('rueda', t ? 'De 2 a 4 equips, un sol mòbil. O tots junts' : 'De 2 a 4 equips, un sol ordinador. O tots junts');
   posa('talp', t ? '3 jugadors o més, un sol mòbil' : 'De 3 a 6 jugadors, un sol teclat');
